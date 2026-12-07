@@ -1,0 +1,4 @@
+# Required for PDF ingestion and Gemini OCR
+PyMuPDF>=1.24,<2
+python-dotenv>=1.0,<2
+google-genai>=1.0,<2

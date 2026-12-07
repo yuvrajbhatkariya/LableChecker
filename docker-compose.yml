@@ -1,0 +1,13 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: checker
+      POSTGRES_PASSWORD: checker
+      POSTGRES_DB: checker
+    ports:
+      - "5433:5432"   # 5433 avoids clashing with any local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
