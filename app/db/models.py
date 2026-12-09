@@ -6,6 +6,7 @@ from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    Boolean,
     Date,
     DateTime,
     ForeignKey,
@@ -101,6 +102,13 @@ class Clause(Base):
     assets: Mapped[list[ClauseAsset]] = relationship(
         back_populates="clause", cascade="all, delete-orphan"
     )
+    obligations: Mapped[list[Obligation]] = relationship(back_populates="clause")
+    actionable: Mapped[bool | None] = mapped_column(
+        Boolean,
+        nullable=True,
+        default=None,
+        comment="None=untriaged, True=needs obligation, False=definition/procedure/penalty",
+    )
 
 
 class ClauseAsset(Base):
@@ -124,40 +132,106 @@ class ClauseAsset(Base):
 
 
 class Obligation(Base):
-    """Stub for deterministic compliance obligation rules."""
+    """Atomic deterministic compliance rule anchored to a verified Clause."""
 
     __tablename__ = "obligations"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     rule_code: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
     clause_id: Mapped[int | None] = mapped_column(ForeignKey("clauses.id", ondelete="SET NULL"))
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    category: Mapped[str] = mapped_column(String(64), nullable=False, default="mandatory_declaration")
+    severity: Mapped[str] = mapped_column(String(32), nullable=False, default="error")
+    evaluator_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    params: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    applicability: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    clause: Mapped[Clause | None] = relationship(back_populates="obligations")
+    findings: Mapped[list[Finding]] = relationship(back_populates="obligation")
+    valid_from: Mapped[date | None] = mapped_column(Date, nullable=True)
+    valid_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="draft",
+        server_default="draft",
+        index=True,
+        comment="draft | verified | retired",
+    )
+    supersedes_id: Mapped[int | None] = mapped_column(
+        ForeignKey("obligations.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    source_doc_sha256: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+        index=True,
+    )
+
+
+class Inspection(Base):
+    """A single multi-view label compliance inspection run."""
+
+    __tablename__ = "inspections"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_name: Mapped[str | None] = mapped_column(String(255))
+    product_category: Mapped[str] = mapped_column(String(64), nullable=False, default="packaged_food")
+    overall_status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING")
+    extracted_facts: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    image_metadata: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    findings: Mapped[list[Finding]] = relationship(
+        back_populates="inspection", cascade="all, delete-orphan"
     )
 
 
 class Finding(Base):
-    """Stub for package inspection evaluation findings."""
+    """Deterministic compliance evaluation outcome for one Obligation on an Inspection."""
 
     __tablename__ = "findings"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    inspection_id: Mapped[int | None] = mapped_column(
+        ForeignKey("inspections.id", ondelete="CASCADE")
+    )
     obligation_id: Mapped[int | None] = mapped_column(
         ForeignKey("obligations.id", ondelete="SET NULL")
     )
+    clause_id: Mapped[int | None] = mapped_column(
+        ForeignKey("clauses.id", ondelete="SET NULL")
+    )
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    observed_value: Mapped[str | None] = mapped_column(Text)
+    expected_rule: Mapped[str | None] = mapped_column(Text)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
+    inspection: Mapped[Inspection | None] = relationship(back_populates="findings")
+    obligation: Mapped[Obligation | None] = relationship(back_populates="findings")
+
 
 class AuditLog(Base):
-    """Stub for verification and inspection audit entries."""
+    """Immutable audit trail for clause verification and inspection runs."""
 
     __tablename__ = "audit_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    actor: Mapped[str] = mapped_column(String(128), nullable=False, default="system")
     action: Mapped[str] = mapped_column(String(128), nullable=False)
+    entity_type: Mapped[str | None] = mapped_column(String(64))
+    entity_id: Mapped[str | None] = mapped_column(String(128))
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

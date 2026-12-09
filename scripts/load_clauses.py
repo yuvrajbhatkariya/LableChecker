@@ -8,6 +8,7 @@ import logging
 import math
 from pathlib import Path
 from typing import Any
+import time
 
 from google import genai
 from google.genai import types
@@ -67,24 +68,49 @@ def _build_clause_payload(rec: dict[str, Any], embed_sig: str | None) -> dict[st
     return payload
 
 
-def _embed_texts(texts: list[str], *, api_key: str, model: str, dim: int) -> list[list[float]]:
-    """Generate L2-normalized embeddings using gemini-embedding-001."""
-    if not texts:
-        return []
+def _embed_texts(
+    texts: list[str],
+    *,
+    api_key: str,
+    model: str = "gemini-embedding-001",
+    batch_size: int = 45,
+    dim: int = 768,
+) -> list[list[float]]:
+    """Embed texts in batches with Free-Tier 100/min rate-limit backoff."""
     client = genai.Client(api_key=api_key)
-    vectors: list[list[float]] = []
-    batch_size = 64
     config = types.EmbedContentConfig(output_dimensionality=dim)
+    vectors: list[list[float]] = []
 
     for start in range(0, len(texts), batch_size):
         batch = texts[start : start + batch_size]
-        resp = client.models.embed_content(model=model, contents=batch, config=config)
-        embeddings = getattr(resp, "embeddings", None) or []
-        if len(embeddings) != len(batch):
-            raise RuntimeError(f"Expected {len(batch)} embeddings, got {len(embeddings)}")
-        for item in embeddings:
-            values = list(item.values)
-            vectors.append(_normalize_l2(values))
+        for attempt in range(1, 6):
+            try:
+                resp = client.models.embed_content(
+                    model=model,
+                    contents=batch,
+                    config=config,
+                )
+                vectors.extend([float(x) for x in emb.values] for emb in resp.embeddings)
+                break
+            except Exception as exc:
+                msg = str(exc)
+                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                    wait_sec = 62
+                    logger.warning(
+                        "Embedding rate limit hit (batch %d, attempt %d/5). Sleeping %ds...",
+                        start // batch_size + 1,
+                        attempt,
+                        wait_sec,
+                    )
+                    time.sleep(wait_sec)
+                    continue
+                raise
+        else:
+            raise RuntimeError("Exceeded max retries for embedding batch due to 429 rate limits.")
+
+        if start + batch_size < len(texts):
+            time.sleep(32)  # Stay safely under 100 embed items/minute
+
     return vectors
 
 

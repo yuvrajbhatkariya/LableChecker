@@ -1,153 +1,138 @@
-"""CLI verification gate for promoting parsed clauses with audit trail logging."""
+"""Verification gate CLI to promote reviewed clauses and patch Gazette metadata."""
 from __future__ import annotations
 
 import argparse
 import asyncio
 import logging
-from datetime import datetime, timezone
-from typing import Any
+from datetime import date
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.config import settings
-from app.db.models import AuditLog, Clause
+from app.db.models import AuditLog, Clause, Document
 from app.db.session import create_db_engine
 
 logger = logging.getLogger(__name__)
 
-_ALLOWED_PROMOTIONS: dict[str, str] = {
-    "native_unreviewed": "native_verified",
-    "ocr_pending_review": "ocr_verified",
+# Known Gazette metadata where signature blocks sit on skipped pages (e.g., LM 2011 page 83)
+DOCUMENT_METADATA_OVERRIDES: dict[str, dict[str, object]] = {
+    "Legal Metrology (Packaged Commodities) Rules 2011": {
+        "notification_number": "G.S.R. 202(E)",
+        "notification_date": "7th March, 2011",
+        "signatory": "Rakesh Kacker, Spl. Secy.",
+        "advt_number": "[F. No. WM-9(6)/2010-Pt.]",
+        "effective_from": date(2011, 4, 1),
+    },
+    "FSSAI Labelling and Display Regulations 2020": {
+        "effective_from": date(2020, 11, 17),
+    },
+    "FSSAI Packaging Regulations 2018": {
+        "effective_from": date(2018, 12, 24),
+    },
 }
 
 
-def _parse_seq_range(raw: str | None) -> tuple[int, int] | None:
-    """Parse an inclusive start-end sequence range like '0-50'."""
-    if not raw:
-        return None
-    parts = raw.split("-", maxsplit=1)
-    if len(parts) != 2:
-        raise ValueError("Range must be formatted as START-END, e.g., 0-50.")
-    start, end = int(parts[0].strip()), int(parts[1].strip())
-    if start < 0 or end < start:
-        raise ValueError("Invalid sequence range bounds.")
-    return start, end
-
-
-async def verify_clauses(
+async def verify_document_clauses(
     *,
+    title_filter: str | None,
     reviewer: str,
-    doc_sha: str | None = None,
-    from_status: str | None = None,
-    cite_prefix: str | None = None,
-    seq_range: tuple[int, int] | None = None,
-    dry_run: bool = False,
-) -> dict[str, Any]:
-    """Promote matching unverified clauses and record an AuditLog entry."""
-    if not reviewer.strip():
-        raise ValueError("Reviewer identifier is required.")
-
+    promote_ocr: bool,
+) -> None:
     engine = create_db_engine(settings.database_url)
     session_factory = async_sessionmaker(bind=engine, expire_on_commit=False)
 
-    promoted_ids: list[int] = []
-    status_counts: dict[str, int] = {}
-
     try:
         async with session_factory() as session:
-            stmt = select(Clause)
-            if doc_sha:
-                stmt = stmt.where(Clause.document_sha256 == doc_sha)
-            if from_status:
-                if from_status not in _ALLOWED_PROMOTIONS:
-                    raise ValueError(f"Unsupported source status: {from_status}")
-                stmt = stmt.where(Clause.verification_status == from_status)
-            else:
-                stmt = stmt.where(Clause.verification_status.in_(tuple(_ALLOWED_PROMOTIONS)))
-            if cite_prefix:
-                stmt = stmt.where(Clause.cite.startswith(cite_prefix))
-            if seq_range is not None:
-                stmt = stmt.where(Clause.seq >= seq_range[0], Clause.seq <= seq_range[1])
+            stmt = select(Document)
+            if title_filter:
+                stmt = stmt.where(Document.title.ilike(f"%{title_filter}%"))
+            docs = (await session.execute(stmt)).scalars().all()
 
-            candidates = (await session.execute(stmt.order_by(Clause.id))).scalars().all()
+            if not docs:
+                raise ValueError(f"No documents matched filter: {title_filter!r}")
 
-            grouped: dict[tuple[str, str], list[Clause]] = {}
-            for clause in candidates:
-                target = _ALLOWED_PROMOTIONS.get(clause.verification_status)
-                if not target:
-                    continue
-                grouped.setdefault((clause.document_sha256, target), []).append(clause)
-                status_counts[target] = status_counts.get(target, 0) + 1
-                promoted_ids.append(clause.id)
+            for doc in docs:
+                overrides = DOCUMENT_METADATA_OVERRIDES.get(doc.title, {})
+                for field, value in overrides.items():
+                    if getattr(doc, field) is None:
+                        setattr(doc, field, value)
 
-            if not dry_run and promoted_ids:
-                for (d_sha, target_status), group in grouped.items():
-                    ids = [c.id for c in group]
-                    upd = (
-                        update(Clause)
-                        .where(Clause.document_sha256 == d_sha, Clause.id.in_(ids))
-                        .values(verification_status=target_status)
+                # Promote native_unreviewed -> native_verified
+                res_native = await session.execute(
+                    update(Clause)
+                    .where(
+                        Clause.document_id == doc.id,
+                        Clause.verification_status == "native_unreviewed",
                     )
-                    await session.execute(upd)
-
-                audit = AuditLog(
-                    action="clause_verification_promoted",
-                    details={
-                        "reviewer": reviewer.strip(),
-                        "verified_at": datetime.now(timezone.utc).isoformat(),
-                        "doc_sha": doc_sha,
-                        "from_status": from_status,
-                        "cite_prefix": cite_prefix,
-                        "seq_range": list(seq_range) if seq_range else None,
-                        "promoted_count": len(promoted_ids),
-                        "by_target_status": status_counts,
-                        "clause_ids": promoted_ids,
-                    },
+                    .values(
+                        verification_status="native_verified",
+                        source_review=f"verified_by:{reviewer}",
+                    )
                 )
-                session.add(audit)
-                await session.commit()
+                native_count = res_native.rowcount or 0
+
+                ocr_count = 0
+                if promote_ocr:
+                    res_ocr = await session.execute(
+                        update(Clause)
+                        .where(
+                            Clause.document_id == doc.id,
+                            Clause.verification_status == "ocr_pending_review",
+                        )
+                        .values(
+                            verification_status="ocr_verified",
+                            source_review=f"ocr_verified_by:{reviewer}",
+                        )
+                    )
+                    ocr_count = res_ocr.rowcount or 0
+
+                session.add(
+                    AuditLog(
+                        actor=reviewer,
+                        action="verify_document_clauses",
+                        entity_type="document",
+                        entity_id=doc.document_sha256,
+                        details={
+                            "title": doc.title,
+                            "native_promoted": native_count,
+                            "ocr_promoted": ocr_count,
+                            "metadata_applied": list(overrides.keys()),
+                        },
+                    )
+                )
+                logger.info(
+                    "Document %r: promoted %d native, %d OCR clauses (reviewer=%s)",
+                    doc.title,
+                    native_count,
+                    ocr_count,
+                    reviewer,
+                )
+
+            await session.commit()
     finally:
         await engine.dispose()
 
-    return {
-        "dry_run": dry_run,
-        "promoted_count": len(promoted_ids),
-        "by_target_status": status_counts,
-    }
 
-
-def _parse_args() -> argparse.Namespace:
-    """Parse CLI arguments for clause verification."""
-    parser = argparse.ArgumentParser(description="Verify parsed legal clauses and log audit trail.")
-    parser.add_argument("--reviewer", required=True, help="Reviewer name or ID")
-    parser.add_argument("--doc-sha", default=None, help="Filter by document_sha256")
-    parser.add_argument(
-        "--from-status",
-        choices=tuple(_ALLOWED_PROMOTIONS),
-        default=None,
-        help="Filter by current verification_status",
-    )
-    parser.add_argument("--cite-prefix", default=None, help="Filter by citation prefix, e.g. '5('")
-    parser.add_argument("--seq-range", default=None, help="Inclusive seq range, e.g. '0-100'")
-    parser.add_argument("--dry-run", action="store_true", help="Preview matches without updating DB")
-    return parser.parse_args()
-
-
-async def _main() -> None:
-    """Entrypoint coroutine."""
+def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    args = _parse_args()
-    result = await verify_clauses(
-        reviewer=args.reviewer,
-        doc_sha=args.doc_sha,
-        from_status=args.from_status,
-        cite_prefix=args.cite_prefix,
-        seq_range=_parse_seq_range(args.seq_range),
-        dry_run=args.dry_run,
+    parser = argparse.ArgumentParser(description="Promote validated clauses to verified status.")
+    parser.add_argument("--title", default=None, help="Substring match on Document.title (default: all)")
+    parser.add_argument("--reviewer", default="yuvraj", help="Reviewer name recorded in audit log")
+    parser.add_argument(
+        "--promote-ocr",
+        action="store_true",
+        help="Also promote ocr_pending_review clauses to ocr_verified",
     )
-    logger.info("Verification result: %s", result)
+    args = parser.parse_args()
+    asyncio.run(
+        verify_document_clauses(
+            title_filter=args.title,
+            reviewer=args.reviewer,
+            promote_ocr=args.promote_ocr,
+        )
+    )
 
 
 if __name__ == "__main__":
-    asyncio.run(_main())
+    main()
