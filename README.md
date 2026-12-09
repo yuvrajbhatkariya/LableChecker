@@ -1,6 +1,6 @@
 # LabelCompliance / Food Label Verifier
 
-Deterministic regulatory compliance and multi-view food-label inspection for packaged food and commodities in India (Problem Statement ID 26034).
+Deterministic regulatory compliance and multi-view food-label inspection for packaged food and commodities in India.
 
 The system stores citation-addressable regulatory clauses in PostgreSQL, evaluates verified obligations with deterministic rules, and uses OCR/Vision models only for text or label-fact extraction and candidate rule drafting. AI output does not make the final legal compliance decision.
 
