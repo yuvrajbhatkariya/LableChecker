@@ -52,6 +52,7 @@ KNOWN_FIELDS: set[str] = {
     "has_nutrition_panel",
     "energy_kcal_per_100g_or_ml",
     "packaging_material",
+    "country_of_origin",
     "claims_made",
 }
 

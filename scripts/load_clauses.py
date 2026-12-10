@@ -7,20 +7,22 @@ import json
 import logging
 import math
 from pathlib import Path
-from typing import Any
 import time
+from typing import Any
 
 from google import genai
 from google.genai import types
-from sqlalchemy import select
+from sqlalchemy import case, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.config import settings
 from app.db.models import Clause, ClauseAsset, Document, Source
 from app.db.session import create_db_engine
 
 logger = logging.getLogger(__name__)
+
+VERIFIED_STATUSES = {"native_verified", "ocr_verified"}
 
 _PAYLOAD_EXTRA_KEYS: tuple[str, ...] = (
     "provisos",
@@ -68,50 +70,125 @@ def _build_clause_payload(rec: dict[str, Any], embed_sig: str | None) -> dict[st
     return payload
 
 
+def _embed_single_batch(
+    batch_texts: list[str],
+    *,
+    client: genai.Client,
+    model: str,
+    dim: int,
+) -> list[list[float]]:
+    """Embed one batch with 429 rate-limit backoff and L2 normalization."""
+    config = types.EmbedContentConfig(output_dimensionality=dim)
+    for attempt in range(1, 6):
+        try:
+            resp = client.models.embed_content(
+                model=model,
+                contents=batch_texts,
+                config=config,
+            )
+            return [_normalize_l2([float(x) for x in emb.values]) for emb in resp.embeddings]
+        except Exception as exc:
+            msg = str(exc)
+            if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                wait_sec = 62
+                logger.warning(
+                    "Embedding rate limit hit (attempt %d/5). Sleeping %ds...",
+                    attempt,
+                    wait_sec,
+                )
+                time.sleep(wait_sec)
+                continue
+            raise
+    raise RuntimeError("Exceeded max retries for embedding batch due to 429 rate limits.")
+
+
 def _embed_texts(
     texts: list[str],
     *,
     api_key: str,
     model: str = "gemini-embedding-001",
-    batch_size: int = 45,
+    batch_size: int = 40,
     dim: int = 768,
 ) -> list[list[float]]:
-    """Embed texts in batches with Free-Tier 100/min rate-limit backoff."""
+    """Embed texts in batches with Free-Tier 100/min rate-limit pacing."""
     client = genai.Client(api_key=api_key)
-    config = types.EmbedContentConfig(output_dimensionality=dim)
     vectors: list[list[float]] = []
 
     for start in range(0, len(texts), batch_size):
         batch = texts[start : start + batch_size]
-        for attempt in range(1, 6):
-            try:
-                resp = client.models.embed_content(
-                    model=model,
-                    contents=batch,
-                    config=config,
-                )
-                vectors.extend([float(x) for x in emb.values] for emb in resp.embeddings)
-                break
-            except Exception as exc:
-                msg = str(exc)
-                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
-                    wait_sec = 62
-                    logger.warning(
-                        "Embedding rate limit hit (batch %d, attempt %d/5). Sleeping %ds...",
-                        start // batch_size + 1,
-                        attempt,
-                        wait_sec,
-                    )
-                    time.sleep(wait_sec)
-                    continue
-                raise
-        else:
-            raise RuntimeError("Exceeded max retries for embedding batch due to 429 rate limits.")
-
+        vectors.extend(_embed_single_batch(batch, client=client, model=model, dim=dim))
         if start + batch_size < len(texts):
             time.sleep(32)  # Stay safely under 100 embed items/minute
 
     return vectors
+
+
+async def backfill_missing_embeddings(
+    *,
+    batch_size: int = 40,
+    limit: int | None = None,
+) -> dict[str, int]:
+    """Compute and commit pgvector embeddings in incremental batches for unembedded clauses."""
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is required to backfill embeddings.")
+
+    client = genai.Client(api_key=settings.gemini_api_key)
+    engine = create_db_engine(settings.database_url)
+    session_factory = async_sessionmaker(bind=engine, expire_on_commit=False)
+
+    embedded_count = 0
+    try:
+        async with session_factory() as session:
+            stmt = (
+                select(Clause.id, Clause.cite, Clause.text, Clause.payload)
+                .where(Clause.embedding.is_(None))
+                .order_by(Clause.id.asc())
+            )
+            if limit is not None and limit > 0:
+                stmt = stmt.limit(limit)
+
+            rows = [
+                (cid, cite, text, dict(pl or {}))
+                for cid, cite, text, pl in (await session.execute(stmt)).all()
+                if (text or "").strip()
+            ]
+
+            total = len(rows)
+            logger.info("Found %d unembedded clauses to backfill.", total)
+
+            for start in range(0, total, batch_size):
+                chunk = rows[start : start + batch_size]
+                batch_texts = [f"{cite or ''}: {text}".strip(": ") for _cid, cite, text, _pl in chunk]
+                vecs = _embed_single_batch(
+                    batch_texts,
+                    client=client,
+                    model=settings.embedding_model,
+                    dim=settings.embedding_dim,
+                )
+
+                for (cid, _cite, text, prev_payload), vec in zip(chunk, vecs, strict=True):
+                    sig = _embedding_signature(text, settings.embedding_model, settings.embedding_dim)
+                    prev_payload["embedding_meta"] = {
+                        "model": settings.embedding_model,
+                        "dim": settings.embedding_dim,
+                        "sig": sig,
+                    }
+                    await session.execute(
+                        update(Clause)
+                        .where(Clause.id == cid)
+                        .values(embedding=vec, payload=prev_payload)
+                    )
+                    embedded_count += 1
+
+                await session.commit()
+                logger.info("Committed %d / %d clause embeddings.", embedded_count, total)
+
+                if start + batch_size < total:
+                    time.sleep(32)
+    finally:
+        await engine.dispose()
+
+    return {"embedded": embedded_count}
 
 
 async def load_clauses_json(
@@ -145,7 +222,6 @@ async def load_clauses_json(
 
     try:
         async with session_factory() as session:
-            # 1. Upsert Source
             stmt_src = (
                 pg_insert(Source)
                 .values(code=source_code, name=source_name)
@@ -157,7 +233,6 @@ async def load_clauses_json(
             )
             source_id: int = (await session.execute(stmt_src)).scalar_one()
 
-            # 2. Upsert Document
             stmt_doc = (
                 pg_insert(Document)
                 .values(
@@ -184,7 +259,6 @@ async def load_clauses_json(
             )
             document_id: int = (await session.execute(stmt_doc)).scalar_one()
 
-            # 3. Fetch existing embeddings for incremental caching
             existing_rows = (
                 await session.execute(
                     select(Clause.seq, Clause.embedding, Clause.payload).where(
@@ -225,7 +299,6 @@ async def load_clauses_json(
                 for idx, vec in zip(to_embed_indices, vecs, strict=True):
                     computed_vectors[idx] = vec
 
-            # 4. Upsert Clauses and ClauseAssets
             for idx, rec in enumerate(records):
                 seq = int(rec["seq"])
                 if idx in computed_vectors:
@@ -235,6 +308,7 @@ async def load_clauses_json(
                 else:
                     embedding = None
 
+                incoming_status = str(rec.get("verification_status") or "native_unreviewed")
                 payload = _build_clause_payload(rec, sigs[idx] if embedding is not None else None)
                 stmt_clause = (
                     pg_insert(Clause)
@@ -254,7 +328,7 @@ async def load_clauses_json(
                         page_end=int(rec["page_end"]),
                         language=str(rec.get("language") or "en"),
                         extraction_method=str(rec["extraction_method"]),
-                        verification_status=str(rec.get("verification_status") or "native_unreviewed"),
+                        verification_status=incoming_status,
                         source_review=rec.get("source_review"),
                         payload=payload,
                         embedding=embedding,
@@ -275,7 +349,10 @@ async def load_clauses_json(
                             "page_end": int(rec["page_end"]),
                             "language": str(rec.get("language") or "en"),
                             "extraction_method": str(rec["extraction_method"]),
-                            "verification_status": str(rec.get("verification_status") or "native_unreviewed"),
+                            "verification_status": case(
+                                (Clause.verification_status.in_(VERIFIED_STATUSES), Clause.verification_status),
+                                else_=incoming_status,
+                            ),
                             "source_review": rec.get("source_review"),
                             "payload": payload,
                             "embedding": embedding,
@@ -318,13 +395,20 @@ async def load_clauses_json(
 
 
 def _parse_args() -> argparse.Namespace:
-    """Parse CLI arguments for loading a parsed_clauses.json file."""
+    """Parse CLI arguments for loading or backfilling clause embeddings."""
     parser = argparse.ArgumentParser(description="Load parsed clauses into PostgreSQL + pgvector.")
-    parser.add_argument("clauses_json", type=Path, help="Path to parsed_clauses.json")
+    parser.add_argument("clauses_json", type=Path, nargs="?", default=None, help="Path to parsed_clauses.json")
     parser.add_argument("--source-code", default="gazette_india")
     parser.add_argument("--source-name", default="The Gazette of India")
     parser.add_argument("--title", default=None, help="Document title override")
     parser.add_argument("--no-embed", action="store_true", help="Skip Gemini embeddings")
+    parser.add_argument(
+        "--backfill-embeddings",
+        action="store_true",
+        help="Backfill missing pgvector embeddings directly in PostgreSQL with per-batch commits",
+    )
+    parser.add_argument("--batch-size", type=int, default=40, help="Embedding batch size (default: 40)")
+    parser.add_argument("--limit", type=int, default=None, help="Max unembedded clauses to embed in this run")
     return parser.parse_args()
 
 
@@ -332,6 +416,14 @@ async def _main() -> None:
     """Entrypoint coroutine."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     args = _parse_args()
+    if args.backfill_embeddings:
+        res = await backfill_missing_embeddings(batch_size=args.batch_size, limit=args.limit)
+        logger.info("Backfilled %d clause embeddings.", res["embedded"])
+        return
+
+    if args.clauses_json is None:
+        raise SystemExit("Provide clauses_json or pass --backfill-embeddings.")
+
     counts = await load_clauses_json(
         args.clauses_json,
         source_code=args.source_code,

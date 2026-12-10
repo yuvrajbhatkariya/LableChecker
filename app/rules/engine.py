@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import AuditLog, Clause, Finding, Inspection, Obligation
 from app.rules.citations import find_related_clauses
+from app.rules.selector import select_candidate_obligations
 from app.rules.schemas import LabelFacts, VegStatus, VerdictStatus
 
 VERIFIED_CLAUSE_STATUSES = {"native_verified", "ocr_verified"}
@@ -1002,8 +1003,17 @@ def evaluate_facts(
     as_of: date | None = None,
 ) -> tuple[str, list[EvaluationResult]]:
     """Evaluate all active, in-force obligations and compute overall inspection status."""
+    superseded_ids = {
+        (ob.get("supersedes_id") if isinstance(ob, dict) else getattr(ob, "supersedes_id", None))
+        for ob in obligations
+    }
+    superseded_ids.discard(None)
+
     results: list[EvaluationResult] = []
     for ob in obligations:
+        ob_id = ob.get("id") if isinstance(ob, dict) else getattr(ob, "id", None)
+        if ob_id is not None and ob_id in superseded_ids:
+            continue
         if not _is_obligation_in_force(ob, as_of=as_of):
             continue
         results.append(evaluate_obligation(ob, facts))
@@ -1114,31 +1124,28 @@ async def run_db_inspection(
     image_metadata: list[dict[str, Any]] | None = None,
     actor: str = "system",
     as_of: date | None = None,
+    use_semantic_narrowing: bool = True,
 ) -> Inspection:
     """Evaluate verified, in-force DB obligations and persist Inspection + Findings."""
     check_date = as_of or date.today()
-    stmt = (
-        select(Obligation, Clause.cite)
-        .join(Clause, Clause.id == Obligation.clause_id)
-        .where(
-            Obligation.is_active.is_(True),
-            Obligation.status == "verified",
-            Clause.verification_status.in_(VERIFIED_CLAUSE_STATUSES),
-            or_(Obligation.valid_from.is_(None), Obligation.valid_from <= check_date),
-            or_(Obligation.valid_to.is_(None), Obligation.valid_to >= check_date),
-        )
-        .order_by(Obligation.id.asc())
+    enriched_facts = {"product_category": product_category, **facts}
+
+    candidate_rows, selection_meta = await select_candidate_obligations(
+        session,
+        enriched_facts,
+        as_of=check_date,
+        use_semantic_narrowing=use_semantic_narrowing,
     )
     rows = [
         (ob, cite)
-        for ob, cite in (await session.execute(stmt)).all()
+        for ob, cite in candidate_rows
         if _is_obligation_in_force(ob, as_of=check_date)
     ]
 
-    enriched_facts = {"product_category": product_category, **facts}
     results: list[EvaluationResult] = []
     for ob, cite in rows:
         results.append(evaluate_obligation(ob, enriched_facts, clause_cite=cite))
+
 
     active_statuses = {r.status for r in results if r.status != "NOT_APPLICABLE"}
     if "NON_COMPLIANT" in active_statuses:
@@ -1190,6 +1197,7 @@ async def run_db_inspection(
             details={
                 "product_name": product_name,
                 "as_of": check_date.isoformat(),
+                "selection": selection_meta,
                 "overall_status": overall,
                 "total_rules": len(results),
                 "applicable_rules": sum(1 for r in results if r.status != "NOT_APPLICABLE"),

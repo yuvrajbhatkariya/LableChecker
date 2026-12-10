@@ -29,6 +29,14 @@ _VIEW_PRIORITY: dict[str, int] = {
     "side3": 4,
 }
 
+_SINGLE_INGREDIENT_GUIDANCE = (
+    "\n\nAdditional Extraction Rules:\n"
+    "- Set `is_single_ingredient` to `true` ONLY when the product is a single-ingredient food "
+    "whose true nature is clear from its generic/product name (e.g., plain/toned/homogenised milk, "
+    "water, honey, sugar, salt, single-seed edible oil, whole grains/spices) AND no multi-item "
+    "ingredients list is printed on the label. Otherwise set `is_single_ingredient` to `false`.\n"
+    "- Extract `generic_name` (e.g., 'Homogenised Toned Milk') separately from brand `product_name` when both appear."
+)
 
 @dataclass(slots=True)
 class ViewExtraction:
@@ -95,7 +103,7 @@ def extract_single_view_with_gemini(
                 model=target_model,
                 contents=[
                     types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-                    f"Package view: {view_name}\n\n{VISION_EXTRACTION_PROMPT}",
+                    f"Package view: {view_name}\n\n{VISION_EXTRACTION_PROMPT}{_SINGLE_INGREDIENT_GUIDANCE}",
                 ],
                 config=types.GenerateContentConfig(
                     temperature=0.0,
@@ -166,6 +174,7 @@ def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
         "energy_kcal_per_100g_or_ml": None,
         "nutritional_info": None,
         "packaging_material": None,
+        "country_of_origin": None,
         "pack_type": "retail",
         "is_imported": False,
         "claims_made": [],
@@ -181,6 +190,7 @@ def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
         "mfg_or_pkg_date",
         "expiry_or_best_before_date",
         "packaging_material",
+        "country_of_origin",
     )
     scalar_num_keys = (
         "veg_symbol_size_mm",
@@ -273,6 +283,8 @@ def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
             if s and s.lower() not in seen_claims:
                 seen_claims.add(s.lower())
                 merged["claims_made"].append(s)
+    if len(merged["ingredients"]) >= 2:
+            merged["is_single_ingredient"] = False
 
     # Mirror normalized rule-engine keys so all obligations read consistent fields
     merged["food_name"] = merged["product_name"] or merged["generic_name"]
