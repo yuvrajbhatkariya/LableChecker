@@ -2,16 +2,17 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, is_dataclass
-from datetime import date
+from datetime import date, datetime
 import operator
 import re
 from typing import Any
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.db.models import AuditLog, Clause, Finding, Inspection, Obligation
-from app.rules.schemas import LabelFacts, VegStatus, VerdictStatus
 from app.rules.citations import find_related_clauses
+from app.rules.schemas import LabelFacts, VegStatus, VerdictStatus
 
 VERIFIED_CLAUSE_STATUSES = {"native_verified", "ocr_verified"}
 
@@ -81,6 +82,77 @@ class ComplianceReport:
     def failed_count(self) -> int:
         """Number of failed rule findings."""
         return sum(1 for f in self.findings if f.status == VerdictStatus.FAIL)
+
+
+def _parse_date(raw: Any) -> date | None:
+    if raw is None:
+        return None
+    if isinstance(raw, datetime):
+        return raw.date()
+    if isinstance(raw, date):
+        return raw
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return None
+        try:
+            return date.fromisoformat(text[:10])
+        except ValueError:
+            return None
+    return None
+
+
+def _is_obligation_in_force(
+    obligation: Obligation | dict[str, Any],
+    *,
+    as_of: date | None = None,
+) -> bool:
+    """Return True when an obligation is active, not superseded, and within [valid_from, valid_to]."""
+    if isinstance(obligation, dict):
+        is_active = bool(obligation.get("is_active", True))
+        params = obligation.get("params") or {}
+        applicability = obligation.get("applicability") or {}
+        superseded = (
+            obligation.get("superseded_by_rule_code")
+            or obligation.get("superseded_by")
+            or (params.get("superseded_by") if isinstance(params, dict) else None)
+            or (applicability.get("superseded_by") if isinstance(applicability, dict) else None)
+        )
+        valid_from_raw = obligation.get("valid_from") or (
+            params.get("valid_from") if isinstance(params, dict) else None
+        )
+        valid_to_raw = obligation.get("valid_to") or (
+            params.get("valid_to") if isinstance(params, dict) else None
+        )
+    else:
+        is_active = bool(obligation.is_active)
+        params = obligation.params or {}
+        applicability = obligation.applicability or {}
+        superseded = (
+            getattr(obligation, "superseded_by_rule_code", None)
+            or getattr(obligation, "superseded_by", None)
+            or (params.get("superseded_by") if isinstance(params, dict) else None)
+            or (applicability.get("superseded_by") if isinstance(applicability, dict) else None)
+        )
+        valid_from_raw = getattr(obligation, "valid_from", None) or (
+            params.get("valid_from") if isinstance(params, dict) else None
+        )
+        valid_to_raw = getattr(obligation, "valid_to", None) or (
+            params.get("valid_to") if isinstance(params, dict) else None
+        )
+
+    if not is_active or superseded:
+        return False
+
+    check_date = as_of or date.today()
+    valid_from = _parse_date(valid_from_raw)
+    valid_to = _parse_date(valid_to_raw)
+
+    if valid_from is not None and check_date < valid_from:
+        return False
+    if valid_to is not None and check_date > valid_to:
+        return False
+    return True
 
 
 def _resolve_field_path(params: dict[str, Any]) -> str | None:
@@ -201,9 +273,9 @@ def _eval_predicate(node: dict[str, Any], facts: dict[str, Any]) -> tuple[str, s
     """Evaluate a declarative applicability predicate.
 
     Returns (outcome, reason) where outcome is:
-      - "APPLICABLE"
-      - "NOT_APPLICABLE"
-      - "UNKNOWN" (missing facet -> caller must emit NEEDS_REVIEW)
+    - "APPLICABLE"
+    - "NOT_APPLICABLE"
+    - "UNKNOWN" (missing facet -> caller must emit NEEDS_REVIEW)
     """
     if "all" in node:
         unknown_reasons: list[str] = []
@@ -322,7 +394,7 @@ def _check_applicability(
     if not applicability:
         return "APPLICABLE", ""
 
-    # New declarative predicate AST
+    # Declarative predicate AST
     if any(k in applicability for k in ("all", "any", "not", "field")):
         return _eval_predicate(applicability, facts)
 
@@ -610,11 +682,11 @@ def _eval_table_lookup(
     """Generic banded threshold lookup driven entirely by params JSON.
 
     params:
-      - key: dotted path to lookup input (e.g. 'net_quantity.base_g_or_ml' or 'pdp_area_cm2')
-      - measure: dotted path to observed value (e.g. 'numeral_height_mm')
-      - bands: list of [upper_bound_or_null, threshold] sorted ascending
-      - operator: '>=' | '>' | '<=' | '<' | '==' | '!=' (default '>=')
-      - unit: optional display unit (e.g. 'mm')
+    - key: dotted path to lookup input (e.g. 'net_quantity.base_g_or_ml' or 'pdp_area_cm2')
+    - measure: dotted path to observed value (e.g. 'numeral_height_mm')
+    - bands: list of [upper_bound_or_null, threshold] sorted ascending
+    - operator: '>=' | '>' | '<=' | '<' | '==' | '!=' (default '>=')
+    - unit: optional display unit (e.g. 'mm')
     """
     key_path = str(params.get("key") or "")
     measure_path = str(params.get("measure") or "")
@@ -839,6 +911,7 @@ _EVALUATORS = {
     "fssai_pdp_numeral_height": _eval_fssai_pdp_numeral_height_legacy,
 }
 
+
 def _enrich_derived_facets(facts: dict[str, Any]) -> dict[str, Any]:
     """Populate deterministic derived facets (base_g_or_ml, unit_kind) without inventing missing data."""
     nq = facts.get("net_quantity")
@@ -867,15 +940,15 @@ def _enrich_derived_facets(facts: dict[str, Any]) -> dict[str, Any]:
     return {**facts, "net_quantity": enriched_nq}
 
 
-
 def evaluate_obligation(
     obligation: Obligation | dict[str, Any],
     facts: dict[str, Any],
     *,
     clause_cite: str | None = None,
 ) -> EvaluationResult:
-    facts = _enrich_derived_facets(facts)
     """Evaluate a single Obligation (ORM model or dict) against structured label facts."""
+    facts = _enrich_derived_facets(facts)
+
     if isinstance(obligation, dict):
         rule_code = str(obligation["rule_code"])
         clause_id = obligation.get("clause_id")
@@ -925,12 +998,13 @@ def evaluate_obligation(
 def evaluate_facts(
     obligations: list[Obligation | dict[str, Any]],
     facts: dict[str, Any],
+    *,
+    as_of: date | None = None,
 ) -> tuple[str, list[EvaluationResult]]:
-    """Evaluate all active obligations and compute overall inspection status."""
+    """Evaluate all active, in-force obligations and compute overall inspection status."""
     results: list[EvaluationResult] = []
     for ob in obligations:
-        is_active = ob.get("is_active", True) if isinstance(ob, dict) else ob.is_active
-        if not is_active:
+        if not _is_obligation_in_force(ob, as_of=as_of):
             continue
         results.append(evaluate_obligation(ob, facts))
 
@@ -1055,7 +1129,11 @@ async def run_db_inspection(
         )
         .order_by(Obligation.id.asc())
     )
-    rows = (await session.execute(stmt)).all()
+    rows = [
+        (ob, cite)
+        for ob, cite in (await session.execute(stmt)).all()
+        if _is_obligation_in_force(ob, as_of=check_date)
+    ]
 
     enriched_facts = {"product_category": product_category, **facts}
     results: list[EvaluationResult] = []
