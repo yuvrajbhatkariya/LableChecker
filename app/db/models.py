@@ -54,6 +54,9 @@ class Document(Base):
     advt_number: Mapped[str | None] = mapped_column(String(128))
     effective_from: Mapped[date | None] = mapped_column(Date)
     effective_to: Mapped[date | None] = mapped_column(Date)
+    official_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    mirror_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    local_pdf_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -182,6 +185,8 @@ class Inspection(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     product_name: Mapped[str | None] = mapped_column(String(255))
     product_category: Mapped[str] = mapped_column(String(64), nullable=False, default="packaged_food")
+    user_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    profile_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     overall_status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING")
     extracted_facts: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     image_metadata: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
@@ -235,4 +240,31 @@ class AuditLog(Base):
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+class UserHealthProfile(Base):
+    """Editable consumer health, dietary, and allergen preferences for personalized advisories."""
+
+    __tablename__ = "user_health_profiles"
+
+    user_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    dietary_preference: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="any", server_default="any"
+    )
+    allergens: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    health_conditions: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    custom_avoid_list: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    other_allergies: Mapped[str | None] = mapped_column(Text, nullable=True)
+    other_health_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    consent_accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
