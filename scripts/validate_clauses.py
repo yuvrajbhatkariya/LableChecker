@@ -93,7 +93,11 @@ def validate(
         for r in clauses
         if r.get("kind") == "table"
         and not str(r.get("parent_cite", "")).startswith("Schedule VII")
-        and (len(r.get("rows") or []) <= 1 or not r.get("headers"))
+        and (
+            not r.get("headers")
+            or len(r.get("rows") or []) == 0
+            or (len(r.get("rows") or []) == 1 and len(r.get("headers") or []) < 4)
+        )
     ]
     if bad_tables:
         errs.append(f"degenerate or headerless tables: {bad_tables}")

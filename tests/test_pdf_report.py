@@ -1,7 +1,7 @@
 """Tests for downloadable PDF inspection report generation."""
 from __future__ import annotations
 
-import fitz
+import pymupdf
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -14,7 +14,7 @@ def test_download_inspection_report_pdf() -> None:
         assert resp.headers["content-type"] == "application/pdf"
         assert resp.content.startswith(b"%PDF-")
 
-        pdf = fitz.open(stream=resp.content, filetype="pdf")
+        pdf = pymupdf.open(stream=resp.content, filetype="pdf")
         try:
             assert pdf.page_count >= 1
             full_text = "\n".join(page.get_text() for page in pdf)

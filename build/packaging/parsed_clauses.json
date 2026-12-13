@@ -1,0 +1,2073 @@
+[
+  {
+    "kind": "preamble",
+    "level": "preamble",
+    "depth": 0,
+    "number": "0",
+    "cite": "Preamble",
+    "path": "Preamble",
+    "text": "MINISTRY OF HEALTH AND FAMILY WELFARE (FOOD SAFETY AND STANDARDS AUTHORITY OF INDIA) NOTIFICATION New Delhi, the 24th December , 2018 F.No. 1-95/Stds/Packaging/SP(L&C/A)/FSSAI-2017.—Whereas the draft of certain regulations, namely, the Food Safety and Standards (Packaging) Regulations, vide notification number F.No. 1- 95/Stds/Packaging/SP(L&C/A)/FSSAI-2017, dated the 19th March, 2018 was published as required under Sub-section (1) of section 92 of Food Safety and Standards Act, 2006 (34 of 2006) in Gazette of India, Extraordinary, Part III, section 4, inviting objections and suggestions from the person likely to be affected thereby, before the expiry of a period of thirty days from date on which the copies of Gazette containing the said notification was made available to the public; And whereas, the Food Safety and Standards Authority of India made the Food Safety and Standards (Packaging and Labelling) Regulations, 2011, but now the Food Authority has decided to divide these regulations into two regulations,- (i) the Food Safety and Standards (Packaging) Regulations, 2018; and (ii) the Food Safety and Standards (Labelling and Display) Regulations, 2018, And accordingly published the aforesaid draft regulations; And whereas copies of the said Gazette were made available to the public on the 2nd April, 2018; And whereas objections and suggestions received on the said draft regulations have been considered by the Food Safety and Standards Authority of India; Now, therefore, in exercise of the powers conferred by clause (k) of sub-section (2) of section 92, read with section 23 of the Food Safety and Standards Act, 2006 (34 of 2006) and in supersession of the Food Safety and Standards (Packaging and Labelling) Regulations, 2011, in so far as they relate to the packaging regulations, except as respects things done or omitted to be done before such supersession, the Food Safety and Standards Authority of India hereby makes the following regulations, namely:- Regulations",
+    "notification_date": "24th December , 2018",
+    "notification_number": "F.No. 1-95/Stds/Packaging/SP(L&C/A)/FSSAI-2017.",
+    "signatory": "PAWAN AGARWAL, Chief Executive Officer",
+    "advt_number": "[ADVT.-III/4/Exty./456/18]",
+    "page_start": 11,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 0
+  },
+  {
+    "kind": "provision",
+    "level": "rule",
+    "depth": 0,
+    "number": "1",
+    "cite": "1",
+    "path": "Reg 1",
+    "text": "Short Title and Commencement.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 1
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "1",
+    "cite": "1(1)",
+    "path": "Reg 1 > (1)",
+    "text": "These regulations may be called the Food Safety and Standards (Packaging) Regulations, 2018.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 2
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "2",
+    "cite": "1(2)",
+    "path": "Reg 1 > (2)",
+    "text": "They shall come into force on the date of their publication in the Official Gazette and Food Business Operator shall comply with all the provisions of these regulations by 1st July, 2019.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 3
+  },
+  {
+    "kind": "provision",
+    "level": "rule",
+    "depth": 0,
+    "number": "2",
+    "cite": "2",
+    "path": "Reg 2",
+    "text": "Definitions.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 4
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "1",
+    "cite": "2(1)",
+    "path": "Reg 2 > (1)",
+    "text": "In these regulations unless the context otherwise requires:-",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 5
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "a",
+    "cite": "2(1)(a)",
+    "path": "Reg 2 > (1) > (a)",
+    "text": "“Act” means the Food Safety and Standards Act, 2006 (Act 34 of 2006);",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 6
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "b",
+    "cite": "2(1)(b)",
+    "path": "Reg 2 > (1) > (b)",
+    "text": "“food grade” means material made of substances which are safe and suitable for their intended use, and shall not endanger human health or result in unacceptable change in the composition of the food or organoleptic characteristics;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 7
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "c",
+    "cite": "2(1)(c)",
+    "path": "Reg 2 > (1) > (c)",
+    "text": "“multilayer/composite food packaging” means a food packaging material composed of two or more layers of same or different types of packaging materials specified under these regulations;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 8
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "d",
+    "cite": "2(1)(d)",
+    "path": "Reg 2 > (1) > (d)",
+    "text": "“overall migration limit” means the maximum permitted amount of non-volatile substances released from a material or article into food simulants;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 9
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "e",
+    "cite": "2(1)(e)",
+    "path": "Reg 2 > (1) > (e)",
+    "text": "“package or container” means a pre-packaged box, bottle, casket, tin, barrel, case, pouch, receptacle, sack, bag, wrapper or such other things in which an article of food is packed;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 10
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "f",
+    "cite": "2(1)(f)",
+    "path": "Reg 2 > (1) > (f)",
+    "text": "“packaging material” means materials such as cardboard, paper, glass, metal, plastic, multi-layer packaging material used for packaging of food products;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 11
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "g",
+    "cite": "2(1)(g)",
+    "path": "Reg 2 > (1) > (g)",
+    "text": "“primary food packaging” means packaging material in direct contact with food products;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 12
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "h",
+    "cite": "2(1)(h)",
+    "path": "Reg 2 > (1) > (h)",
+    "text": "“secondary food packaging” means packaging material which encloses the primary food packaging and does not come in direct contact with food products;",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 13
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "i",
+    "cite": "2(1)(i)",
+    "path": "Reg 2 > (1) > (i)",
+    "text": "“specific migration limit” means the maximum permitted amount of a given substance released from a material or article into food or food simulants.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 14
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "2",
+    "cite": "2(2)",
+    "path": "Reg 2 > (2)",
+    "text": "All other words and expressions used herein and not defined, but defined in the Act, rules or regulations made thereunder, shall have the meanings assigned to them in the Act, rules or regulations, respectively.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 15
+  },
+  {
+    "kind": "provision",
+    "level": "rule",
+    "depth": 0,
+    "number": "3",
+    "cite": "3",
+    "path": "Reg 3",
+    "text": "General Requirements.",
+    "page_start": 12,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 16
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "1",
+    "cite": "3(1)",
+    "path": "Reg 3 > (1)",
+    "text": "Every food business operator shall ensure that the packaging material used shall be in accordance with these regulations: Provided where Indian Standards are not available, then relevant International Standards may be complied with.",
+    "page_start": 12,
+    "page_end": 12,
+    "provisos": [
+      {
+        "text": "Provided where Indian Standards are not available, then relevant International Standards may be complied with.",
+        "page": 12
+      }
+    ],
+    "annotations": [
+      {
+        "text": "Provided where Indian Standards are not available, then relevant International Standards may be complied with.",
+        "page": 12
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 17
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "2",
+    "cite": "3(2)",
+    "path": "Reg 3 > (2)",
+    "text": "Any material which comes in direct contact with food or likely to come in contact with food used for packaging, preparation, storing, wrapping, transportation and sale or service of food shall be of food grade quality.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 18
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "3",
+    "cite": "3(3)",
+    "path": "Reg 3 > (3)",
+    "text": "Packaging materials shall be suitable for the type of product, the conditions provided for storage and the equipment for filling, sealing and packaging of food as well as transportation conditions.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 19
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "4",
+    "cite": "3(4)",
+    "path": "Reg 3 > (4)",
+    "text": "Packaging materials shall be able to withstand mechanical, chemical or thermal stresses encountered during normal transportation. In case of flexible or semi-rigid containers, an overwrap packaging may be necessary.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 20
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "5",
+    "cite": "3(5)",
+    "path": "Reg 3 > (5)",
+    "text": "Food products shall be packed in clean, hygienic and tamper-proof package or container.",
+    "page_start": 12,
+    "page_end": 12,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 21
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "6",
+    "cite": "3(6)",
+    "path": "Reg 3 > (6)",
+    "text": "The sealing material shall be compatible with the product and the containers as well as the closure systems used for the containers.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 22
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "7",
+    "cite": "3(7)",
+    "path": "Reg 3 > (7)",
+    "text": "Tin containers once used, shall not be re-used for packaging of food.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 23
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "8",
+    "cite": "3(8)",
+    "path": "Reg 3 > (8)",
+    "text": "Plastic containers of capacity 5 litre and above and Glass bottles, which are reused for packaging of food, shall be suitably durable, easy to clean or disinfect.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 24
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "9",
+    "cite": "3(9)",
+    "path": "Reg 3 > (9)",
+    "text": "Printing inks for use on food packages shall conform to IS: 15495.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 25
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "10",
+    "cite": "3(10)",
+    "path": "Reg 3 > (10)",
+    "text": "Printed surface of packaging material shall not come into direct contact with food products.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 26
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "11",
+    "cite": "3(11)",
+    "path": "Reg 3 > (11)",
+    "text": "Newspaper or any such material shall not be used for storing and wrapping of food.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 27
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "12",
+    "cite": "3(12)",
+    "path": "Reg 3 > (12)",
+    "text": "In case of multilayer packaging the layer which comes in direct contact with food or layers likely to come in contact with food shall meet the requirements of packaging materials specified in Schedule I, II and III of these regulations.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 28
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "13",
+    "cite": "3(13)",
+    "path": "Reg 3 > (13)",
+    "text": "The materials listed in Schedule I, II and III of these regulations shall be compatible with their intended use as a packaging material so as not to alter the quality and safety of the food product.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 29
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "14",
+    "cite": "3(14)",
+    "path": "Reg 3 > (14)",
+    "text": "Every food business operator shall obtain the certificate of conformity issued by NABL accredited laboratory against these regulations for the packaging material which comes in direct contact with food or layers likely to come in contact with food to be used.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 30
+  },
+  {
+    "kind": "provision",
+    "level": "rule",
+    "depth": 0,
+    "number": "4",
+    "cite": "4",
+    "path": "Reg 4",
+    "text": "Specific Requirements for Primary food packaging.",
+    "page_start": 13,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 31
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "1",
+    "cite": "4(1)",
+    "path": "Reg 4 > (1)",
+    "text": "Paper and board materials intended to come in contact with food products-",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 32
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "a",
+    "cite": "4(1)(a)",
+    "path": "Reg 4 > (1) > (a)",
+    "text": "Paper and board material shall be of uniform formation, thickness and substance.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 33
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "b",
+    "cite": "4(1)(b)",
+    "path": "Reg 4 > (1) > (b)",
+    "text": "It shall be free from visible specks, grease marks, cuts, pinholes and other blemishes.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 34
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "c",
+    "cite": "4(1)(c)",
+    "path": "Reg 4 > (1) > (c)",
+    "text": "The paper used for the manufacture of boxes, cartons, plates, cups and paper lids or paper which are meant to be direct in contact with food shall be of food grade and shall be free from contaminants.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 35
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "d",
+    "cite": "4(1)(d)",
+    "path": "Reg 4 > (1) > (d)",
+    "text": "Paper and board materials used for the manufacturing of containers for packing or storing the food products shall conform to either of the Indian Standards specifications as provided in Schedule – I.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 36
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "2",
+    "cite": "4(2)",
+    "path": "Reg 4 > (2)",
+    "text": "Glass containers intended to come in contact with food products-",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 37
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "a",
+    "cite": "4(2)(a)",
+    "path": "Reg 4 > (2) > (a)",
+    "text": "As far as possible, they shall be free from blisters, mould marks, stones and chippings and as far as possible shall be free from cords, seeds and other visible defects.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 38
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "b",
+    "cite": "4(2)(b)",
+    "path": "Reg 4 > (2) > (b)",
+    "text": "They shall have a smooth surface without cracks, pinholes and sharp edges.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 39
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "c",
+    "cite": "4(2)(c)",
+    "path": "Reg 4 > (2) > (c)",
+    "text": "The sealing surface shall be free from hairline cracks and prominent seam marks.",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 40
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "3",
+    "cite": "4(3)",
+    "path": "Reg 4 > (3)",
+    "text": "Metal and Metal Alloys intended to come in contact with food products-",
+    "page_start": 13,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 41
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "a",
+    "cite": "4(3)(a)",
+    "path": "Reg 4 > (3) > (a)",
+    "text": "A utensil or container made of the following materials or metals, when used in the preparation, packaging and storing of food shall be deemed to render it unfit for human consumption:-",
+    "page_start": 13,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 42
+  },
+  {
+    "kind": "provision",
+    "level": "subclause",
+    "depth": 3,
+    "number": "i",
+    "cite": "4(3)(a)(i)",
+    "path": "Reg 4 > (3) > (a) > (i)",
+    "text": "containers which are rusty;",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 43
+  },
+  {
+    "kind": "provision",
+    "level": "subclause",
+    "depth": 3,
+    "number": "ii",
+    "cite": "4(3)(a)(ii)",
+    "path": "Reg 4 > (3) > (a) > (ii)",
+    "text": "enamelled containers which have become chipped and rusty;",
+    "page_start": 13,
+    "page_end": 13,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 44
+  },
+  {
+    "kind": "provision",
+    "level": "subclause",
+    "depth": 3,
+    "number": "iii",
+    "cite": "4(3)(a)(iii)",
+    "path": "Reg 4 > (3) > (a) > (iii)",
+    "text": "copper or brass containers which are not properly tinned.",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 45
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "b",
+    "cite": "4(3)(b)",
+    "path": "Reg 4 > (3) > (b)",
+    "text": "Appropriate grades of metal and metal alloys where applicable shall be used for packing or storing of food products.",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 46
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "c",
+    "cite": "4(3)(c)",
+    "path": "Reg 4 > (3) > (c)",
+    "text": "Metal and metal alloys used for the manufacturing of containers for packing or storing the food products shall conform to either of the Indian Standards specifications as provided in Schedule – II.",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 47
+  },
+  {
+    "kind": "provision",
+    "level": "subrule",
+    "depth": 1,
+    "number": "4",
+    "cite": "4(4)",
+    "path": "Reg 4 > (4)",
+    "text": "Plastic materials intended to come in contact with food products-",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 48
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "a",
+    "cite": "4(4)(a)",
+    "path": "Reg 4 > (4) > (a)",
+    "text": "Plastic materials used for the manufacturing of containers for packing or storing the food products shall conform to either of the Indian Standards specifications as provided in Schedule – III: Provided that Drinking Water (both Packaged and Mineral Water) shall be packed in colourless, transparent and tamper-proof bottles or containers made of polyethylene (PE) conforming to IS: 10146 or polyvinyl chloride (PVC) conforming to IS: 10151 or polyalkylene terephthalate (PET and PBT) conforming to IS: 12252 or polypropylene (PP) conforming to IS: 10910 or food grade polycarbonate conforming to IS: 14971 or polystyrene conforming to IS: 10142 or sterile glass bottles only. The transparency of a container shall not be less than 85 percent in light transmittance: Provided also that all pigments or colorants as specified in Indian Standard IS: 9833 may be allowed in plastic containers of five litre and above made of Polycarbonate and Polyethylene Terephthalate (PET) used for packaging of mineral water and packaged drinking water. The transparency of such containers shall not be less than 85 percent in light transmittance.",
+    "page_start": 14,
+    "page_end": 14,
+    "provisos": [
+      {
+        "text": "Provided that Drinking Water (both Packaged and Mineral Water) shall be packed in colourless, transparent and tamper-proof bottles or containers made of polyethylene (PE) conforming to IS: 10146 or polyvinyl chloride (PVC) conforming to IS: 10151 or polyalkylene terephthalate (PET and PBT) conforming to IS: 12252 or polypropylene (PP) conforming to IS: 10910 or food grade polycarbonate conforming to IS: 14971 or polystyrene conforming to IS: 10142 or sterile glass bottles only. The transparency of a container shall not be less than 85 percent in light transmittance:",
+        "page": 14
+      },
+      {
+        "text": "Provided also that all pigments or colorants as specified in Indian Standard IS: 9833 may be allowed in plastic containers of five litre and above made of Polycarbonate and Polyethylene Terephthalate (PET) used for packaging of mineral water and packaged drinking water. The transparency of such containers shall not be less than 85 percent in light transmittance.",
+        "page": 14
+      }
+    ],
+    "annotations": [
+      {
+        "text": "Provided that Drinking Water (both Packaged and Mineral Water) shall be packed in colourless, transparent and tamper-proof bottles or containers made of polyethylene (PE) conforming to IS: 10146 or polyvinyl chloride (PVC) conforming to IS: 10151 or polyalkylene terephthalate (PET and PBT) conforming to IS: 12252 or polypropylene (PP) conforming to IS: 10910 or food grade polycarbonate conforming to IS: 14971 or polystyrene conforming to IS: 10142 or sterile glass bottles only. The transparency of a container shall not be less than 85 percent in light transmittance:",
+        "page": 14
+      },
+      {
+        "text": "Provided also that all pigments or colorants as specified in Indian Standard IS: 9833 may be allowed in plastic containers of five litre and above made of Polycarbonate and Polyethylene Terephthalate (PET) used for packaging of mineral water and packaged drinking water. The transparency of such containers shall not be less than 85 percent in light transmittance.",
+        "page": 14
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 49
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "b",
+    "cite": "4(4)(b)",
+    "path": "Reg 4 > (4) > (b)",
+    "text": "All packaging materials of plastic origin shall pass the prescribed overall migration limit of 60mg/kg or 10mg/dm2 when tested as per IS 9845 with no visible colour migration.",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 50
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "c",
+    "cite": "4(4)(c)",
+    "path": "Reg 4 > (4) > (c)",
+    "text": "Plastic materials and articles shall not release the substances in quantities exceeding the specific migration limits listed under Table 1.",
+    "page_start": 14,
+    "page_end": 15,
+    "tables": [
+      {
+        "page_start": 14,
+        "page_end": 15,
+        "pages": [
+          14,
+          15
+        ],
+        "bbox_start": [
+          127.76,
+          624.78,
+          483.57,
+          728.34
+        ],
+        "table_number": "1",
+        "caption": "Requirement for specific migration limits of substances from plastic materials intended to be in contact with articles of food",
+        "headers": [
+          "SI. No.",
+          "Substances",
+          "Maximum Migration Limit (mg/Kg)"
+        ],
+        "rows": [
+          [
+            "1.",
+            "Barium",
+            "1.0"
+          ],
+          [
+            "2.",
+            "Cobalt",
+            "0.05"
+          ],
+          [
+            "3.",
+            "Copper",
+            "5.0"
+          ],
+          [
+            "4.",
+            "Iron",
+            "48.0"
+          ],
+          [
+            "5.",
+            "Lithium",
+            "0.6"
+          ],
+          [
+            "6.",
+            "Manganese",
+            "0.6"
+          ],
+          [
+            "7.",
+            "Zinc",
+            "25.0"
+          ]
+        ],
+        "source": "pymupdf:lines"
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 51
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "d",
+    "cite": "4(4)(d)",
+    "path": "Reg 4 > (4) > (d)",
+    "text": "Pigments or Colorants for use in plastics in contact with food products and drinking water shall conform to IS: 9833.",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 52
+  },
+  {
+    "kind": "provision",
+    "level": "clause",
+    "depth": 2,
+    "number": "e",
+    "cite": "4(4)(e)",
+    "path": "Reg 4 > (4) > (e)",
+    "text": "Products made of recycled plastics including carry bags shall not be used for packaging, storing, carrying or dispensing articles of food.",
+    "page_start": 14,
+    "page_end": 14,
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 53
+  },
+  {
+    "kind": "provision",
+    "level": "rule",
+    "depth": 0,
+    "number": "5",
+    "cite": "5",
+    "path": "Reg 5",
+    "text": "A list of suggestive packaging materials which may be used for packaging of food products falling under the specified categories is provided in Schedule – IV: Provided that this is an indicative list not restricting the use of any other packaging material complying with the specified standards.",
+    "page_start": 15,
+    "page_end": 15,
+    "provisos": [
+      {
+        "text": "Provided that this is an indicative list not restricting the use of any other packaging material complying with the specified standards.",
+        "page": 15
+      }
+    ],
+    "annotations": [
+      {
+        "text": "Provided that this is an indicative list not restricting the use of any other packaging material complying with the specified standards.",
+        "page": 15
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 54
+  },
+  {
+    "kind": "provision",
+    "level": "schedule",
+    "depth": 0,
+    "number": "I",
+    "cite": "Schedule I",
+    "path": "Schedule I",
+    "text": "Paper and board materials intended to come in contact with food products Note: The wax used for coating the paper or board shall be paraffin wax conforming to Type I of IS 4654.",
+    "page_start": 15,
+    "page_end": 15,
+    "provisos": [
+      {
+        "text": "Note: The wax used for coating the paper or board shall be paraffin wax conforming to Type I of IS 4654.",
+        "page": 15
+      }
+    ],
+    "annotations": [
+      {
+        "text": "Note: The wax used for coating the paper or board shall be paraffin wax conforming to Type I of IS 4654.",
+        "page": 15
+      }
+    ],
+    "tables": [
+      {
+        "page_start": 15,
+        "page_end": 15,
+        "pages": [
+          15
+        ],
+        "bbox_start": [
+          71.61,
+          256.72,
+          539.91,
+          402.2
+        ],
+        "table_number": null,
+        "caption": null,
+        "headers": [
+          "SI. No",
+          "List of Standards"
+        ],
+        "rows": [
+          [
+            "1.",
+            "Grease proof paper – IS 6622"
+          ],
+          [
+            "2.",
+            "Vegetable parchment or Grease proof paper or Aluminium Foil Laminate – IS 7161"
+          ],
+          [
+            "3.",
+            "Aluminium Foil Laminates for Packaging – IS 8970"
+          ],
+          [
+            "4.",
+            "General purpose packing or wrapping Paper – IS 6615"
+          ],
+          [
+            "5.",
+            "Folding Box Board, uncoated – IS 1776"
+          ],
+          [
+            "6.",
+            "Corrugated Fibre Board Boxes- Specification (Part 1) – IS 2771"
+          ]
+        ],
+        "source": "pymupdf:lines"
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 55
+  },
+  {
+    "kind": "provision",
+    "level": "schedule",
+    "depth": 0,
+    "number": "II",
+    "cite": "Schedule II",
+    "path": "Schedule II",
+    "text": "Metal and Metal Alloys intended to come in contact with food products",
+    "page_start": 15,
+    "page_end": 15,
+    "tables": [
+      {
+        "page_start": 15,
+        "page_end": 15,
+        "pages": [
+          15
+        ],
+        "bbox_start": [
+          71.61,
+          474.04,
+          539.91,
+          607.64
+        ],
+        "table_number": null,
+        "caption": null,
+        "headers": [
+          "SI. No",
+          "List of Standards"
+        ],
+        "rows": [
+          [
+            "1.",
+            "Cold-reduced Electrolytic Tinplate – IS 1993/ISO 11949"
+          ],
+          [
+            "2.",
+            "Cold reduced Electrolytic Chromium or Chromium Oxide – Coated Steel - IS 12591/ISO 11950"
+          ],
+          [
+            "3.",
+            "Wrought Aluminium and Aluminium Alloy Sheet and Strip for General Engineering – IS 737"
+          ],
+          [
+            "4.",
+            "Aluminium and Aluminium Alloy Bare Foil for Food Packaging – IS 15392"
+          ],
+          [
+            "5.",
+            "Specification for Crown Closures – IS 1994"
+          ],
+          [
+            "6.",
+            "Specification for Round Open Top Sanitary Cans for Foods and Drinks – IS 9396 (Part 1)"
+          ],
+          [
+            "7.",
+            "Specification for Round Open Top Sanitary cans for Foods and Drinks – IS 9396 (Part 2)"
+          ]
+        ],
+        "source": "pymupdf:lines"
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 56
+  },
+  {
+    "kind": "provision",
+    "level": "schedule",
+    "depth": 0,
+    "number": "III",
+    "cite": "Schedule III",
+    "path": "Schedule III",
+    "text": "Plastic Materials intended to come in contact with food products",
+    "page_start": 15,
+    "page_end": 16,
+    "tables": [
+      {
+        "page_start": 15,
+        "page_end": 16,
+        "pages": [
+          15,
+          16
+        ],
+        "bbox_start": [
+          71.61,
+          646.48,
+          539.91,
+          729.08
+        ],
+        "table_number": null,
+        "caption": null,
+        "headers": [
+          "SI. No.",
+          "List of Standards"
+        ],
+        "rows": [
+          [
+            "1.",
+            "Specification for Polyethylene for its safe use in contact with foodstuffs, pharmaceuticals and drinking water –\nIS 10146"
+          ],
+          [
+            "2.",
+            "Specification for Polystyrene for its safe use in contact with foodstuffs, pharmaceuticals and drinking water –\nIS 10142"
+          ],
+          [
+            "3.",
+            "Specification for Polyvinyl Chloride (PVC) and its copolymers for its safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 10151"
+          ],
+          [
+            "4.",
+            "Specification for Polypropylene and its copolymers for its safe use in contact with foodstuffs, pharmaceuticals\nand drinking water – IS 10910"
+          ],
+          [
+            "5.",
+            "Specification for Ionomer Resins for its safe use in contact with foodstuffs, pharmaceuticals and drinking water\n– IS 11434"
+          ],
+          [
+            "6.",
+            "Specification for Ethylene Acrylic Acid (EAA) copolymers for their safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 11704"
+          ],
+          [
+            "7.",
+            "Specification for Polyalkylene Terephathalates (PET & PBT) for their safe use in contact with foodstuffs,\npharmaceuticals and drinking water - IS 12252"
+          ],
+          [
+            "8.",
+            "Specification for Nylon 6 Polymer for its safe use in contact with foodstuffs, pharmaceuticals and drinking water\n– IS 12247"
+          ],
+          [
+            "9.",
+            "Specification for Ethylene Vinyl Acetate (EVA) copolymers for its safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 13601"
+          ],
+          [
+            "10.",
+            "Specification for Ethylene Metha Acrylic Acid (EMAA) copolymers and terpolymers for its safe use in contact\nwith foodstuffs, pharmaceuticals and drinking water – IS 13576"
+          ],
+          [
+            "11.",
+            "Specification for Polycarbonate Resins for its safe use in contact with foodstuffs, pharmaceuticals and drinking\nwater – IS 14971"
+          ],
+          [
+            "12.",
+            "Specification for Flexible Packaging Materials for packaging of Edible Oils, Ghee and Vanaspati - IS 14636"
+          ],
+          [
+            "13.",
+            "Specification for Polyalkylene Terephthalates (PET & PBT) for Moulding and Extrusion – IS 13193"
+          ],
+          [
+            "14.",
+            "Specification for Polyethylene Films and Sheets – IS 2508"
+          ],
+          [
+            "15.",
+            "Specification for Linear Low Density Polyethylene (LLDPE) Films – IS 14500"
+          ],
+          [
+            "16.",
+            "Specification for High Density Polyethylene Materials for Moulding and Extrusion – IS 7328"
+          ],
+          [
+            "17.",
+            "Specification for Melamine-Formaldehyde Resins for its safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 14999"
+          ],
+          [
+            "18.",
+            "Low Density Polyethylene Films – IS 2508"
+          ],
+          [
+            "19.",
+            "Blow Moulded Polyolefin Containers - Part 2 : Over 5 Litres, Up to and Including 60 Litres Capacity – IS\n7408"
+          ],
+          [
+            "20.",
+            "Stretch Cling Films – IS 14995"
+          ]
+        ],
+        "source": "pymupdf:lines"
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 57
+  },
+  {
+    "kind": "provision",
+    "level": "schedule",
+    "depth": 0,
+    "number": "IV",
+    "cite": "Schedule IV",
+    "path": "Schedule IV",
+    "text": "List of suggestive packaging materials",
+    "page_start": 16,
+    "page_end": 20,
+    "tables": [
+      {
+        "page_start": 16,
+        "page_end": 20,
+        "pages": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "bbox_start": [
+          71.53,
+          609.3,
+          539.9,
+          731.58
+        ],
+        "table_number": null,
+        "caption": null,
+        "headers": [
+          "SI.No.",
+          "Product Category",
+          "Types of Packaging materials"
+        ],
+        "rows": [
+          [
+            "1.",
+            "Milk and milk products",
+            "• Glass bottle with metal caps or plastic (polypropylene (PP) or High-\ndensity polyethylene (HDPE)) caps.\n• Rigid Plastic container made of PET with plastic (polypropylene\n(PP) or High-density polyethylene (HDPE)) caps.\n• Rigid Plastic container made up of High density polyethylene\n(HDPE) or Polypropylene (PP) or Polystyrene (PS) with Plastic (PP or High-density polyethylene (HDPE) caps.\n• Flexible plastic pouch made of polyethylene (PE) or Polypropylene\n(PP) based co-extruded multilayered material.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Tin plate container.\n• Paper based lined cartons with liner made of aluminium foil based\nlaminated structure.\n• Plastic based polypropylene (PP) or polystyrene (PS) cups with\npaper or Peel-off lid.\n• Wax coated paper butter wrappers.\n• Paper and Paper Board based folding carton inside butter wrapped\nwith butter paper.\n• Metal Containers with plastic polypropylene (PP) caps or metal or\nplastic lid.\n• Plastic pet container with plastic lid.\n• Thermoform cup or tray with paper or peel-off lids.\n• Paper and Paper Board setup boxes with or without lamination –\nplastic film inside.\n• Paper and Paper Board setup boxes with or without grease proof\npaper placed inside.\n• Plastic Based multi layered flexible laminated heat sealed pouch.\n• Mud or clay pots.\n• Thermoformed Plastic container (blister pack) with aluminium foil\nor polyethylene (PE) based lid"
+          ],
+          [
+            "2.",
+            "Fats, oils and fat emulsions",
+            "• Tin plate container.\n• Glass bottle with metal caps or plastic polypropylene (PP) or High-\ndensity polyethylene (HDPE) caps.\n• Plastic rigid container (jar) made of High-density polyethylene\n(HDPE).\n• Plastic bottle or Jar Polyethylene terephthalate (PET) with plastic\ncaps.\n• Plastic Pouch made of Multi layered laminated or co-extruded\nstructure.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Plastic laminated pouch in duplex board box (Bag in Box).\n• Thermoformed plastic based jar with plastic caps.\n• Paper based lined cartons with liner made of aluminium foil based\nlaminated structure."
+          ],
+          [
+            "3.",
+            "Fruit & Vegetable products",
+            "• Glass bottle with metal caps or plastic ( polypropylene (PP) or High-\ndensity polyethylene (HDPE) caps.\n• Aluminium can with easy open end.\n• Tinplate container.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Plastic rigid container (jar) made of either High-density\npolyethylene (HDPE) or Co-extruded structure with Plastic\n(polypropylene (PP) or High-density polyethylene (HDPE) caps.\n• Stand up Pouch made up of Plastic based structure with plastic\nspout.\n• Flexible Plastic pouch made of either polyethylene (PE) or\nLaminated structure.\n• Thermoformed Plastic container (blister Pack) with aluminium foil\nor polyethylene (PE) based lid.\n• Plastic jar (Co-extruded) with metal caps.\n• Plastic trays with overwrap.\n• Polyethylene terephthalate (PET) or polypropylene (PP) or Poly\nVinyl Chloride (PVC) Punnets"
+          ],
+          [
+            "4.",
+            "Sweets and Confectionery",
+            "• Metal Containers with plastic polypropylene (PP) caps or metal or\nplastic lid Plastic based multilayered laminated Heat sealed pouches.\n• Composite containers made up of Paper Board or Aluminium foil or\nplastic base films with plastic or metal lids.\n• Plastic based rigid containers.\n• Foil wrap.\n• Plastic film based twist wraps ( Polyethylene terephthalate (PET) or\npolypropylene (PP) or Poly Vinyl Chloride (PVC) ).\n• Thermoformed tray and punnet with lid.\n• Glass bottle with metal or plastic caps.\n• Plastic cups with film lid."
+          ],
+          [
+            "5.",
+            "Cereals and cereal products",
+            "• Tin container.\n• Aluminium Foil Based laminated pouch in metal container.\n• Wrapper made of wax coated paper.\n• Wrapper made of three layered laminated structure.\n• Plastic based multilayered laminated pouch (heat sealed).\n• Plastic based thermoform container with plastic lid.\n• Lined carton with liner made of multi layered laminated structure.\n• Plastic based multilayered laminated structured Zipper pouch.\n• Thermoform trays with plastic lids or over wraps.\n• Glass bottle with metal caps.\n• Polyethylene terephthalate (PET) or Plastic based rigid containers\nwith metal or plastic ( polypropylene (PP) or High-density\npolyethylene (HDPE) caps\n• Plastic films or co-extruded film or polypropylene (PP) or\npolyethylene (PE)"
+          ],
+          [
+            "6.",
+            "Meat and Meat Products or Poultry\nProducts",
+            "• Glass jars with plastic ( polypropylene (PP) or High-density\npolyethylene (HDPE) caps.\n• Metal Containers with metal lid (lacquered tin containers).\n• Plastic based flexible pouches in paper & paper Board carton.\n• Plastic based multilayered flexible laminates heat sealed pouches.\n• Plastic tray with overwrap.\n• Aluminium foil wrap.\n• Polyethylene terephthalate (PET) punnets or containers with plastic\ncaps"
+          ],
+          [
+            "7.",
+            "Fish and fish products or Seafood",
+            "• Glass jars with plastic (PP or High-density polyethylene (HDPE)\ncaps.\n• Metal Containers with metal lid (lacquered tin containers).\n• Polyethylene terephthalate (PET) punnets or containers with plastic\ncaps.\n• Plastic based multilayered flexible laminates heat sealed pouches.\n• Plastic tray with overwrap."
+          ],
+          [
+            "8.",
+            "Sweetening agents including Honey",
+            "• Glass bottle with Metal Caps or Plastic (polypropylene (PP) or\nHigh-density polyethylene (HDPE) Caps.\n• Plastic based Thermoformed container.\n• Blister Pack with foil or polyethylene lid.\n• Polyethylene Terephthalate (PET) container with Plastic Caps.\n• Plastic laminated Tube."
+          ],
+          [
+            "9.",
+            "Salt, spices, Condiments and\nrelated products",
+            "• Glass bottle with metal lid or plastic (polypropylene (PP) or High-\ndensity polyethylene (HDPE) caps.\n• Plastic based rigid container with Plastic cap ( Polyethylene\nterephthalate (PET) and High-density polyethylene (HDPE)\nContainers).\n• Paper & Paper board or Aluminium foil or Plastic Film based\nComposite Container.\n• Folding cartons with Plastic based flexible laminated structure (heat sealed) pouch placed inside.\n• Plastic based multilayered layered laminated pouch (heat sealed)."
+          ],
+          [
+            "10.",
+            "Beverages (other than Dairy and\nFruits & vegetables based)",
+            "• Plastic bottles made of either Polyethylene terephthalate (PET) or\nPolycarbonate (PC) with Plastic (Polypropylene (PP) or High-\ndensity polyethylene (HDPE) or Aluminium caps.\n• Heat sealed Plastic pouches made of Polyethylene (PE).\n• Glass bottles with metal caps or plastic caps.\n• Plastic pouches made up of Polyethylene (PE) in Corrugated fibre\nboard Boxes.\n• Aluminium can with easy open end.\n• Tin plate container.\n• Plastic pouch made of laminated structure.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Plastic based multi layered structure heat sealed pouches.\n• Plastic based multi layered structure heat sealed Zipper pouches or\nstand up pouches.\n• Metal Containers with plastic or Polypropylene (PP) caps or metal\nor plastic lid, Rigid Plastic container with plastic caps\n(Polypropylene (PP) Caps).\n• Wooden cask (for wines)."
+          ]
+        ],
+        "source": "pymupdf:lines",
+        "row_bullets": [
+          {
+            "2": [
+              "Glass bottle with metal caps or plastic (polypropylene (PP) or High-density polyethylene (HDPE)) caps.",
+              "Rigid Plastic container made of PET with plastic (polypropylene (PP) or High-density polyethylene (HDPE)) caps.",
+              "Rigid Plastic container made up of High density polyethylene (HDPE) or Polypropylene (PP) or Polystyrene (PS) with Plastic (PP or High-density polyethylene (HDPE) caps.",
+              "Flexible plastic pouch made of polyethylene (PE) or Polypropylene (PP) based co-extruded multilayered material.",
+              "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+              "Tin plate container.",
+              "Paper based lined cartons with liner made of aluminium foil based laminated structure.",
+              "Plastic based polypropylene (PP) or polystyrene (PS) cups with paper or Peel-off lid.",
+              "Wax coated paper butter wrappers.",
+              "Paper and Paper Board based folding carton inside butter wrapped with butter paper.",
+              "Metal Containers with plastic polypropylene (PP) caps or metal or plastic lid.",
+              "Plastic pet container with plastic lid.",
+              "Thermoform cup or tray with paper or peel-off lids.",
+              "Paper and Paper Board setup boxes with or without lamination – plastic film inside.",
+              "Paper and Paper Board setup boxes with or without grease proof paper placed inside.",
+              "Plastic Based multi layered flexible laminated heat sealed pouch.",
+              "Mud or clay pots.",
+              "Thermoformed Plastic container (blister pack) with aluminium foil or polyethylene (PE) based lid"
+            ]
+          },
+          {
+            "2": [
+              "Tin plate container.",
+              "Glass bottle with metal caps or plastic polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+              "Plastic rigid container (jar) made of High-density polyethylene (HDPE).",
+              "Plastic bottle or Jar Polyethylene terephthalate (PET) with plastic caps.",
+              "Plastic Pouch made of Multi layered laminated or co-extruded structure.",
+              "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+              "Plastic laminated pouch in duplex board box (Bag in Box).",
+              "Thermoformed plastic based jar with plastic caps.",
+              "Paper based lined cartons with liner made of aluminium foil based laminated structure."
+            ]
+          },
+          {
+            "2": [
+              "Glass bottle with metal caps or plastic ( polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+              "Aluminium can with easy open end.",
+              "Tinplate container.",
+              "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+              "Plastic rigid container (jar) made of either High-density polyethylene (HDPE) or Co-extruded structure with Plastic (polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+              "Stand up Pouch made up of Plastic based structure with plastic spout.",
+              "Flexible Plastic pouch made of either polyethylene (PE) or Laminated structure.",
+              "Thermoformed Plastic container (blister Pack) with aluminium foil or polyethylene (PE) based lid.",
+              "Plastic jar (Co-extruded) with metal caps.",
+              "Plastic trays with overwrap.",
+              "Polyethylene terephthalate (PET) or polypropylene (PP) or Poly Vinyl Chloride (PVC) Punnets"
+            ]
+          },
+          {
+            "2": [
+              "Metal Containers with plastic polypropylene (PP) caps or metal or plastic lid Plastic based multilayered laminated Heat sealed pouches.",
+              "Composite containers made up of Paper Board or Aluminium foil or plastic base films with plastic or metal lids.",
+              "Plastic based rigid containers.",
+              "Foil wrap.",
+              "Plastic film based twist wraps ( Polyethylene terephthalate (PET) or polypropylene (PP) or Poly Vinyl Chloride (PVC) ).",
+              "Thermoformed tray and punnet with lid.",
+              "Glass bottle with metal or plastic caps.",
+              "Plastic cups with film lid."
+            ]
+          },
+          {
+            "2": [
+              "Tin container.",
+              "Aluminium Foil Based laminated pouch in metal container.",
+              "Wrapper made of wax coated paper.",
+              "Wrapper made of three layered laminated structure.",
+              "Plastic based multilayered laminated pouch (heat sealed).",
+              "Plastic based thermoform container with plastic lid.",
+              "Lined carton with liner made of multi layered laminated structure.",
+              "Plastic based multilayered laminated structured Zipper pouch.",
+              "Thermoform trays with plastic lids or over wraps.",
+              "Glass bottle with metal caps.",
+              "Polyethylene terephthalate (PET) or Plastic based rigid containers with metal or plastic ( polypropylene (PP) or High-density polyethylene (HDPE) caps",
+              "Plastic films or co-extruded film or polypropylene (PP) or polyethylene (PE)"
+            ]
+          },
+          {
+            "2": [
+              "Glass jars with plastic ( polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+              "Metal Containers with metal lid (lacquered tin containers).",
+              "Plastic based flexible pouches in paper & paper Board carton.",
+              "Plastic based multilayered flexible laminates heat sealed pouches.",
+              "Plastic tray with overwrap.",
+              "Aluminium foil wrap.",
+              "Polyethylene terephthalate (PET) punnets or containers with plastic caps"
+            ]
+          },
+          {
+            "2": [
+              "Glass jars with plastic (PP or High-density polyethylene (HDPE) caps.",
+              "Metal Containers with metal lid (lacquered tin containers).",
+              "Polyethylene terephthalate (PET) punnets or containers with plastic caps.",
+              "Plastic based multilayered flexible laminates heat sealed pouches.",
+              "Plastic tray with overwrap."
+            ]
+          },
+          {
+            "2": [
+              "Glass bottle with Metal Caps or Plastic (polypropylene (PP) or High-density polyethylene (HDPE) Caps.",
+              "Plastic based Thermoformed container.",
+              "Blister Pack with foil or polyethylene lid.",
+              "Polyethylene Terephthalate (PET) container with Plastic Caps.",
+              "Plastic laminated Tube."
+            ]
+          },
+          {
+            "2": [
+              "Glass bottle with metal lid or plastic (polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+              "Plastic based rigid container with Plastic cap ( Polyethylene terephthalate (PET) and High-density polyethylene (HDPE) Containers).",
+              "Paper & Paper board or Aluminium foil or Plastic Film based Composite Container.",
+              "Folding cartons with Plastic based flexible laminated structure (heat sealed) pouch placed inside.",
+              "Plastic based multilayered layered laminated pouch (heat sealed)."
+            ]
+          },
+          {
+            "2": [
+              "Plastic bottles made of either Polyethylene terephthalate (PET) or Polycarbonate (PC) with Plastic (Polypropylene (PP) or High-density polyethylene (HDPE) or Aluminium caps.",
+              "Heat sealed Plastic pouches made of Polyethylene (PE).",
+              "Glass bottles with metal caps or plastic caps.",
+              "Plastic pouches made up of Polyethylene (PE) in Corrugated fibre board Boxes.",
+              "Aluminium can with easy open end.",
+              "Tin plate container.",
+              "Plastic pouch made of laminated structure.",
+              "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+              "Plastic based multi layered structure heat sealed pouches.",
+              "Plastic based multi layered structure heat sealed Zipper pouches or stand up pouches.",
+              "Metal Containers with plastic or Polypropylene (PP) caps or metal or plastic lid, Rigid Plastic container with plastic caps (Polypropylene (PP) Caps).",
+              "Wooden cask (for wines)."
+            ]
+          }
+        ]
+      }
+    ],
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 58
+  },
+  {
+    "kind": "table",
+    "level": "table",
+    "depth": 3,
+    "number": "1",
+    "cite": "4(4)(c) [Table 1]",
+    "parent_cite": "4(4)(c)",
+    "path": "Reg 4 > (4) > (c) > Table 1",
+    "caption": "Requirement for specific migration limits of substances from plastic materials intended to be in contact with articles of food",
+    "headers": [
+      "SI. No.",
+      "Substances",
+      "Maximum Migration Limit (mg/Kg)"
+    ],
+    "rows": [
+      [
+        "1.",
+        "Barium",
+        "1.0"
+      ],
+      [
+        "2.",
+        "Cobalt",
+        "0.05"
+      ],
+      [
+        "3.",
+        "Copper",
+        "5.0"
+      ],
+      [
+        "4.",
+        "Iron",
+        "48.0"
+      ],
+      [
+        "5.",
+        "Lithium",
+        "0.6"
+      ],
+      [
+        "6.",
+        "Manganese",
+        "0.6"
+      ],
+      [
+        "7.",
+        "Zinc",
+        "25.0"
+      ]
+    ],
+    "page_start": 14,
+    "page_end": 15,
+    "pages": [
+      14,
+      15
+    ],
+    "bbox_start": [
+      127.76,
+      624.78,
+      483.57,
+      728.34
+    ],
+    "source": "pymupdf:lines",
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 59
+  },
+  {
+    "kind": "table",
+    "level": "table",
+    "depth": 1,
+    "number": "1",
+    "cite": "Schedule I [Table 1]",
+    "parent_cite": "Schedule I",
+    "path": "Schedule I > Table 1",
+    "caption": null,
+    "headers": [
+      "SI. No",
+      "List of Standards"
+    ],
+    "rows": [
+      [
+        "1.",
+        "Grease proof paper – IS 6622"
+      ],
+      [
+        "2.",
+        "Vegetable parchment or Grease proof paper or Aluminium Foil Laminate – IS 7161"
+      ],
+      [
+        "3.",
+        "Aluminium Foil Laminates for Packaging – IS 8970"
+      ],
+      [
+        "4.",
+        "General purpose packing or wrapping Paper – IS 6615"
+      ],
+      [
+        "5.",
+        "Folding Box Board, uncoated – IS 1776"
+      ],
+      [
+        "6.",
+        "Corrugated Fibre Board Boxes- Specification (Part 1) – IS 2771"
+      ]
+    ],
+    "page_start": 15,
+    "page_end": 15,
+    "pages": [
+      15
+    ],
+    "bbox_start": [
+      71.61,
+      256.72,
+      539.91,
+      402.2
+    ],
+    "source": "pymupdf:lines",
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 60
+  },
+  {
+    "kind": "table",
+    "level": "table",
+    "depth": 1,
+    "number": "1",
+    "cite": "Schedule II [Table 1]",
+    "parent_cite": "Schedule II",
+    "path": "Schedule II > Table 1",
+    "caption": null,
+    "headers": [
+      "SI. No",
+      "List of Standards"
+    ],
+    "rows": [
+      [
+        "1.",
+        "Cold-reduced Electrolytic Tinplate – IS 1993/ISO 11949"
+      ],
+      [
+        "2.",
+        "Cold reduced Electrolytic Chromium or Chromium Oxide – Coated Steel - IS 12591/ISO 11950"
+      ],
+      [
+        "3.",
+        "Wrought Aluminium and Aluminium Alloy Sheet and Strip for General Engineering – IS 737"
+      ],
+      [
+        "4.",
+        "Aluminium and Aluminium Alloy Bare Foil for Food Packaging – IS 15392"
+      ],
+      [
+        "5.",
+        "Specification for Crown Closures – IS 1994"
+      ],
+      [
+        "6.",
+        "Specification for Round Open Top Sanitary Cans for Foods and Drinks – IS 9396 (Part 1)"
+      ],
+      [
+        "7.",
+        "Specification for Round Open Top Sanitary cans for Foods and Drinks – IS 9396 (Part 2)"
+      ]
+    ],
+    "page_start": 15,
+    "page_end": 15,
+    "pages": [
+      15
+    ],
+    "bbox_start": [
+      71.61,
+      474.04,
+      539.91,
+      607.64
+    ],
+    "source": "pymupdf:lines",
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 61
+  },
+  {
+    "kind": "table",
+    "level": "table",
+    "depth": 1,
+    "number": "1",
+    "cite": "Schedule III [Table 1]",
+    "parent_cite": "Schedule III",
+    "path": "Schedule III > Table 1",
+    "caption": null,
+    "headers": [
+      "SI. No.",
+      "List of Standards"
+    ],
+    "rows": [
+      [
+        "1.",
+        "Specification for Polyethylene for its safe use in contact with foodstuffs, pharmaceuticals and drinking water –\nIS 10146"
+      ],
+      [
+        "2.",
+        "Specification for Polystyrene for its safe use in contact with foodstuffs, pharmaceuticals and drinking water –\nIS 10142"
+      ],
+      [
+        "3.",
+        "Specification for Polyvinyl Chloride (PVC) and its copolymers for its safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 10151"
+      ],
+      [
+        "4.",
+        "Specification for Polypropylene and its copolymers for its safe use in contact with foodstuffs, pharmaceuticals\nand drinking water – IS 10910"
+      ],
+      [
+        "5.",
+        "Specification for Ionomer Resins for its safe use in contact with foodstuffs, pharmaceuticals and drinking water\n– IS 11434"
+      ],
+      [
+        "6.",
+        "Specification for Ethylene Acrylic Acid (EAA) copolymers for their safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 11704"
+      ],
+      [
+        "7.",
+        "Specification for Polyalkylene Terephathalates (PET & PBT) for their safe use in contact with foodstuffs,\npharmaceuticals and drinking water - IS 12252"
+      ],
+      [
+        "8.",
+        "Specification for Nylon 6 Polymer for its safe use in contact with foodstuffs, pharmaceuticals and drinking water\n– IS 12247"
+      ],
+      [
+        "9.",
+        "Specification for Ethylene Vinyl Acetate (EVA) copolymers for its safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 13601"
+      ],
+      [
+        "10.",
+        "Specification for Ethylene Metha Acrylic Acid (EMAA) copolymers and terpolymers for its safe use in contact\nwith foodstuffs, pharmaceuticals and drinking water – IS 13576"
+      ],
+      [
+        "11.",
+        "Specification for Polycarbonate Resins for its safe use in contact with foodstuffs, pharmaceuticals and drinking\nwater – IS 14971"
+      ],
+      [
+        "12.",
+        "Specification for Flexible Packaging Materials for packaging of Edible Oils, Ghee and Vanaspati - IS 14636"
+      ],
+      [
+        "13.",
+        "Specification for Polyalkylene Terephthalates (PET & PBT) for Moulding and Extrusion – IS 13193"
+      ],
+      [
+        "14.",
+        "Specification for Polyethylene Films and Sheets – IS 2508"
+      ],
+      [
+        "15.",
+        "Specification for Linear Low Density Polyethylene (LLDPE) Films – IS 14500"
+      ],
+      [
+        "16.",
+        "Specification for High Density Polyethylene Materials for Moulding and Extrusion – IS 7328"
+      ],
+      [
+        "17.",
+        "Specification for Melamine-Formaldehyde Resins for its safe use in contact with foodstuffs,\npharmaceuticals and drinking water – IS 14999"
+      ],
+      [
+        "18.",
+        "Low Density Polyethylene Films – IS 2508"
+      ],
+      [
+        "19.",
+        "Blow Moulded Polyolefin Containers - Part 2 : Over 5 Litres, Up to and Including 60 Litres Capacity – IS\n7408"
+      ],
+      [
+        "20.",
+        "Stretch Cling Films – IS 14995"
+      ]
+    ],
+    "page_start": 15,
+    "page_end": 16,
+    "pages": [
+      15,
+      16
+    ],
+    "bbox_start": [
+      71.61,
+      646.48,
+      539.91,
+      729.08
+    ],
+    "source": "pymupdf:lines",
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 62
+  },
+  {
+    "kind": "table",
+    "level": "table",
+    "depth": 1,
+    "number": "1",
+    "cite": "Schedule IV [Table 1]",
+    "parent_cite": "Schedule IV",
+    "path": "Schedule IV > Table 1",
+    "caption": null,
+    "headers": [
+      "SI.No.",
+      "Product Category",
+      "Types of Packaging materials"
+    ],
+    "rows": [
+      [
+        "1.",
+        "Milk and milk products",
+        "• Glass bottle with metal caps or plastic (polypropylene (PP) or High-\ndensity polyethylene (HDPE)) caps.\n• Rigid Plastic container made of PET with plastic (polypropylene\n(PP) or High-density polyethylene (HDPE)) caps.\n• Rigid Plastic container made up of High density polyethylene\n(HDPE) or Polypropylene (PP) or Polystyrene (PS) with Plastic (PP or High-density polyethylene (HDPE) caps.\n• Flexible plastic pouch made of polyethylene (PE) or Polypropylene\n(PP) based co-extruded multilayered material.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Tin plate container.\n• Paper based lined cartons with liner made of aluminium foil based\nlaminated structure.\n• Plastic based polypropylene (PP) or polystyrene (PS) cups with\npaper or Peel-off lid.\n• Wax coated paper butter wrappers.\n• Paper and Paper Board based folding carton inside butter wrapped\nwith butter paper.\n• Metal Containers with plastic polypropylene (PP) caps or metal or\nplastic lid.\n• Plastic pet container with plastic lid.\n• Thermoform cup or tray with paper or peel-off lids.\n• Paper and Paper Board setup boxes with or without lamination –\nplastic film inside.\n• Paper and Paper Board setup boxes with or without grease proof\npaper placed inside.\n• Plastic Based multi layered flexible laminated heat sealed pouch.\n• Mud or clay pots.\n• Thermoformed Plastic container (blister pack) with aluminium foil\nor polyethylene (PE) based lid"
+      ],
+      [
+        "2.",
+        "Fats, oils and fat emulsions",
+        "• Tin plate container.\n• Glass bottle with metal caps or plastic polypropylene (PP) or High-\ndensity polyethylene (HDPE) caps.\n• Plastic rigid container (jar) made of High-density polyethylene\n(HDPE).\n• Plastic bottle or Jar Polyethylene terephthalate (PET) with plastic\ncaps.\n• Plastic Pouch made of Multi layered laminated or co-extruded\nstructure.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Plastic laminated pouch in duplex board box (Bag in Box).\n• Thermoformed plastic based jar with plastic caps.\n• Paper based lined cartons with liner made of aluminium foil based\nlaminated structure."
+      ],
+      [
+        "3.",
+        "Fruit & Vegetable products",
+        "• Glass bottle with metal caps or plastic ( polypropylene (PP) or High-\ndensity polyethylene (HDPE) caps.\n• Aluminium can with easy open end.\n• Tinplate container.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Plastic rigid container (jar) made of either High-density\npolyethylene (HDPE) or Co-extruded structure with Plastic\n(polypropylene (PP) or High-density polyethylene (HDPE) caps.\n• Stand up Pouch made up of Plastic based structure with plastic\nspout.\n• Flexible Plastic pouch made of either polyethylene (PE) or\nLaminated structure.\n• Thermoformed Plastic container (blister Pack) with aluminium foil\nor polyethylene (PE) based lid.\n• Plastic jar (Co-extruded) with metal caps.\n• Plastic trays with overwrap.\n• Polyethylene terephthalate (PET) or polypropylene (PP) or Poly\nVinyl Chloride (PVC) Punnets"
+      ],
+      [
+        "4.",
+        "Sweets and Confectionery",
+        "• Metal Containers with plastic polypropylene (PP) caps or metal or\nplastic lid Plastic based multilayered laminated Heat sealed pouches.\n• Composite containers made up of Paper Board or Aluminium foil or\nplastic base films with plastic or metal lids.\n• Plastic based rigid containers.\n• Foil wrap.\n• Plastic film based twist wraps ( Polyethylene terephthalate (PET) or\npolypropylene (PP) or Poly Vinyl Chloride (PVC) ).\n• Thermoformed tray and punnet with lid.\n• Glass bottle with metal or plastic caps.\n• Plastic cups with film lid."
+      ],
+      [
+        "5.",
+        "Cereals and cereal products",
+        "• Tin container.\n• Aluminium Foil Based laminated pouch in metal container.\n• Wrapper made of wax coated paper.\n• Wrapper made of three layered laminated structure.\n• Plastic based multilayered laminated pouch (heat sealed).\n• Plastic based thermoform container with plastic lid.\n• Lined carton with liner made of multi layered laminated structure.\n• Plastic based multilayered laminated structured Zipper pouch.\n• Thermoform trays with plastic lids or over wraps.\n• Glass bottle with metal caps.\n• Polyethylene terephthalate (PET) or Plastic based rigid containers\nwith metal or plastic ( polypropylene (PP) or High-density\npolyethylene (HDPE) caps\n• Plastic films or co-extruded film or polypropylene (PP) or\npolyethylene (PE)"
+      ],
+      [
+        "6.",
+        "Meat and Meat Products or Poultry\nProducts",
+        "• Glass jars with plastic ( polypropylene (PP) or High-density\npolyethylene (HDPE) caps.\n• Metal Containers with metal lid (lacquered tin containers).\n• Plastic based flexible pouches in paper & paper Board carton.\n• Plastic based multilayered flexible laminates heat sealed pouches.\n• Plastic tray with overwrap.\n• Aluminium foil wrap.\n• Polyethylene terephthalate (PET) punnets or containers with plastic\ncaps"
+      ],
+      [
+        "7.",
+        "Fish and fish products or Seafood",
+        "• Glass jars with plastic (PP or High-density polyethylene (HDPE)\ncaps.\n• Metal Containers with metal lid (lacquered tin containers).\n• Polyethylene terephthalate (PET) punnets or containers with plastic\ncaps.\n• Plastic based multilayered flexible laminates heat sealed pouches.\n• Plastic tray with overwrap."
+      ],
+      [
+        "8.",
+        "Sweetening agents including Honey",
+        "• Glass bottle with Metal Caps or Plastic (polypropylene (PP) or\nHigh-density polyethylene (HDPE) Caps.\n• Plastic based Thermoformed container.\n• Blister Pack with foil or polyethylene lid.\n• Polyethylene Terephthalate (PET) container with Plastic Caps.\n• Plastic laminated Tube."
+      ],
+      [
+        "9.",
+        "Salt, spices, Condiments and\nrelated products",
+        "• Glass bottle with metal lid or plastic (polypropylene (PP) or High-\ndensity polyethylene (HDPE) caps.\n• Plastic based rigid container with Plastic cap ( Polyethylene\nterephthalate (PET) and High-density polyethylene (HDPE)\nContainers).\n• Paper & Paper board or Aluminium foil or Plastic Film based\nComposite Container.\n• Folding cartons with Plastic based flexible laminated structure (heat sealed) pouch placed inside.\n• Plastic based multilayered layered laminated pouch (heat sealed)."
+      ],
+      [
+        "10.",
+        "Beverages (other than Dairy and\nFruits & vegetables based)",
+        "• Plastic bottles made of either Polyethylene terephthalate (PET) or\nPolycarbonate (PC) with Plastic (Polypropylene (PP) or High-\ndensity polyethylene (HDPE) or Aluminium caps.\n• Heat sealed Plastic pouches made of Polyethylene (PE).\n• Glass bottles with metal caps or plastic caps.\n• Plastic pouches made up of Polyethylene (PE) in Corrugated fibre\nboard Boxes.\n• Aluminium can with easy open end.\n• Tin plate container.\n• Plastic pouch made of laminated structure.\n• Aseptic and flexible packaging material (Paper board or Aluminium\nfoil or polyethylene) based multilayered structure.\n• Plastic based multi layered structure heat sealed pouches.\n• Plastic based multi layered structure heat sealed Zipper pouches or\nstand up pouches.\n• Metal Containers with plastic or Polypropylene (PP) caps or metal\nor plastic lid, Rigid Plastic container with plastic caps\n(Polypropylene (PP) Caps).\n• Wooden cask (for wines)."
+      ]
+    ],
+    "row_bullets": [
+      {
+        "2": [
+          "Glass bottle with metal caps or plastic (polypropylene (PP) or High-density polyethylene (HDPE)) caps.",
+          "Rigid Plastic container made of PET with plastic (polypropylene (PP) or High-density polyethylene (HDPE)) caps.",
+          "Rigid Plastic container made up of High density polyethylene (HDPE) or Polypropylene (PP) or Polystyrene (PS) with Plastic (PP or High-density polyethylene (HDPE) caps.",
+          "Flexible plastic pouch made of polyethylene (PE) or Polypropylene (PP) based co-extruded multilayered material.",
+          "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+          "Tin plate container.",
+          "Paper based lined cartons with liner made of aluminium foil based laminated structure.",
+          "Plastic based polypropylene (PP) or polystyrene (PS) cups with paper or Peel-off lid.",
+          "Wax coated paper butter wrappers.",
+          "Paper and Paper Board based folding carton inside butter wrapped with butter paper.",
+          "Metal Containers with plastic polypropylene (PP) caps or metal or plastic lid.",
+          "Plastic pet container with plastic lid.",
+          "Thermoform cup or tray with paper or peel-off lids.",
+          "Paper and Paper Board setup boxes with or without lamination – plastic film inside.",
+          "Paper and Paper Board setup boxes with or without grease proof paper placed inside.",
+          "Plastic Based multi layered flexible laminated heat sealed pouch.",
+          "Mud or clay pots.",
+          "Thermoformed Plastic container (blister pack) with aluminium foil or polyethylene (PE) based lid"
+        ]
+      },
+      {
+        "2": [
+          "Tin plate container.",
+          "Glass bottle with metal caps or plastic polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+          "Plastic rigid container (jar) made of High-density polyethylene (HDPE).",
+          "Plastic bottle or Jar Polyethylene terephthalate (PET) with plastic caps.",
+          "Plastic Pouch made of Multi layered laminated or co-extruded structure.",
+          "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+          "Plastic laminated pouch in duplex board box (Bag in Box).",
+          "Thermoformed plastic based jar with plastic caps.",
+          "Paper based lined cartons with liner made of aluminium foil based laminated structure."
+        ]
+      },
+      {
+        "2": [
+          "Glass bottle with metal caps or plastic ( polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+          "Aluminium can with easy open end.",
+          "Tinplate container.",
+          "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+          "Plastic rigid container (jar) made of either High-density polyethylene (HDPE) or Co-extruded structure with Plastic (polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+          "Stand up Pouch made up of Plastic based structure with plastic spout.",
+          "Flexible Plastic pouch made of either polyethylene (PE) or Laminated structure.",
+          "Thermoformed Plastic container (blister Pack) with aluminium foil or polyethylene (PE) based lid.",
+          "Plastic jar (Co-extruded) with metal caps.",
+          "Plastic trays with overwrap.",
+          "Polyethylene terephthalate (PET) or polypropylene (PP) or Poly Vinyl Chloride (PVC) Punnets"
+        ]
+      },
+      {
+        "2": [
+          "Metal Containers with plastic polypropylene (PP) caps or metal or plastic lid Plastic based multilayered laminated Heat sealed pouches.",
+          "Composite containers made up of Paper Board or Aluminium foil or plastic base films with plastic or metal lids.",
+          "Plastic based rigid containers.",
+          "Foil wrap.",
+          "Plastic film based twist wraps ( Polyethylene terephthalate (PET) or polypropylene (PP) or Poly Vinyl Chloride (PVC) ).",
+          "Thermoformed tray and punnet with lid.",
+          "Glass bottle with metal or plastic caps.",
+          "Plastic cups with film lid."
+        ]
+      },
+      {
+        "2": [
+          "Tin container.",
+          "Aluminium Foil Based laminated pouch in metal container.",
+          "Wrapper made of wax coated paper.",
+          "Wrapper made of three layered laminated structure.",
+          "Plastic based multilayered laminated pouch (heat sealed).",
+          "Plastic based thermoform container with plastic lid.",
+          "Lined carton with liner made of multi layered laminated structure.",
+          "Plastic based multilayered laminated structured Zipper pouch.",
+          "Thermoform trays with plastic lids or over wraps.",
+          "Glass bottle with metal caps.",
+          "Polyethylene terephthalate (PET) or Plastic based rigid containers with metal or plastic ( polypropylene (PP) or High-density polyethylene (HDPE) caps",
+          "Plastic films or co-extruded film or polypropylene (PP) or polyethylene (PE)"
+        ]
+      },
+      {
+        "2": [
+          "Glass jars with plastic ( polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+          "Metal Containers with metal lid (lacquered tin containers).",
+          "Plastic based flexible pouches in paper & paper Board carton.",
+          "Plastic based multilayered flexible laminates heat sealed pouches.",
+          "Plastic tray with overwrap.",
+          "Aluminium foil wrap.",
+          "Polyethylene terephthalate (PET) punnets or containers with plastic caps"
+        ]
+      },
+      {
+        "2": [
+          "Glass jars with plastic (PP or High-density polyethylene (HDPE) caps.",
+          "Metal Containers with metal lid (lacquered tin containers).",
+          "Polyethylene terephthalate (PET) punnets or containers with plastic caps.",
+          "Plastic based multilayered flexible laminates heat sealed pouches.",
+          "Plastic tray with overwrap."
+        ]
+      },
+      {
+        "2": [
+          "Glass bottle with Metal Caps or Plastic (polypropylene (PP) or High-density polyethylene (HDPE) Caps.",
+          "Plastic based Thermoformed container.",
+          "Blister Pack with foil or polyethylene lid.",
+          "Polyethylene Terephthalate (PET) container with Plastic Caps.",
+          "Plastic laminated Tube."
+        ]
+      },
+      {
+        "2": [
+          "Glass bottle with metal lid or plastic (polypropylene (PP) or High-density polyethylene (HDPE) caps.",
+          "Plastic based rigid container with Plastic cap ( Polyethylene terephthalate (PET) and High-density polyethylene (HDPE) Containers).",
+          "Paper & Paper board or Aluminium foil or Plastic Film based Composite Container.",
+          "Folding cartons with Plastic based flexible laminated structure (heat sealed) pouch placed inside.",
+          "Plastic based multilayered layered laminated pouch (heat sealed)."
+        ]
+      },
+      {
+        "2": [
+          "Plastic bottles made of either Polyethylene terephthalate (PET) or Polycarbonate (PC) with Plastic (Polypropylene (PP) or High-density polyethylene (HDPE) or Aluminium caps.",
+          "Heat sealed Plastic pouches made of Polyethylene (PE).",
+          "Glass bottles with metal caps or plastic caps.",
+          "Plastic pouches made up of Polyethylene (PE) in Corrugated fibre board Boxes.",
+          "Aluminium can with easy open end.",
+          "Tin plate container.",
+          "Plastic pouch made of laminated structure.",
+          "Aseptic and flexible packaging material (Paper board or Aluminium foil or polyethylene) based multilayered structure.",
+          "Plastic based multi layered structure heat sealed pouches.",
+          "Plastic based multi layered structure heat sealed Zipper pouches or stand up pouches.",
+          "Metal Containers with plastic or Polypropylene (PP) caps or metal or plastic lid, Rigid Plastic container with plastic caps (Polypropylene (PP) Caps).",
+          "Wooden cask (for wines)."
+        ]
+      }
+    ],
+    "page_start": 16,
+    "page_end": 20,
+    "pages": [
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "bbox_start": [
+      71.53,
+      609.3,
+      539.9,
+      731.58
+    ],
+    "source": "pymupdf:lines",
+    "language": "en",
+    "document_sha256": "12252bb710dd1160c8ba1095ccba6058dca544c180e8528b157d288a9d659b8e",
+    "extraction_method": "pymupdf_native",
+    "verification_status": "native_unreviewed",
+    "source_review": "native_text",
+    "seq": 63
+  }
+]
