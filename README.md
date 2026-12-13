@@ -1,269 +1,252 @@
-# LabelCompliance / Food Label Verifier
+# Food Label Verifier (`LabelCompliance`)
 
-A deterministic regulatory compliance and food-label verification system for packaged food and retail commodities in India, aligned with Problem Statement ID 26034.
+A deterministic regulatory compliance verification engine and personalized consumer advisory platform for Indian packaged foods and commodities.
 
-The system separates probabilistic perception from legal verification. AI assists with OCR, package-fact extraction, and offline rule drafting; final compliance verdicts come from version-aware deterministic rules backed by exact statutory clauses.
+It audits multi-view package photographs against Indian statutory law—including **FSSAI Regulations** (Labelling & Display, Packaging, Advertising & Claims, and specialty food rules) and the **Legal Metrology (Packaged Commodities) Rules, 2011**—producing verifiable clause-level findings, clickable government/mirror citations, personalized health & allergen advisories, and downloadable PDF audit reports.
 
-## 1. Current implementation status
+---
 
-| Component | Current state | Notes |
-|---|---|---|
-| Regulatory corpus | 3 documents, 614 clauses | FSSAI Labelling 2020, FSSAI Packaging 2018, and Legal Metrology 2011 |
-| Clause embeddings | 588 embedded | `gemini-embedding-001`, 768 dimensions; 26 empty/structural rows intentionally skipped |
-| Obligations | 24 verified and active | 30 noisy drafted candidates retired; 0 pending drafts |
-| Automated tests | 89/89 passing | `pytest -q` |
-| Product validation | 3 multi-view runs | Amul Taaza milk, LE CAFÉ soluble coffee, and BINGO! potato chips |
-| Inspection workflow | Implemented | Multi-view extraction, deterministic evaluation, findings, and related-clause enrichment |
-| Interfaces | FastAPI and local web UI live | `http://127.0.0.1:8000/` |
+## Core Design Principle
 
-## 2. Core design principles
+**AI runs offline during ingestion and drafting; legal verdicts at runtime are 100% deterministic Python.**
 
-- **Deterministic rules first:** legal thresholds, exemptions, applicability, and verdicts are evaluated by application logic—not free-form LLM responses.
-- **Versioned legal sources:** every clause is tied to a source document hash and statutory citation.
-- **Human verification before activation:** drafted obligations remain `status="draft"` and `is_active=False` until reviewed and promoted.
-- **AI for extraction and authoring support:** OCR, multi-view vision, and offline obligation drafting produce candidate data, not final legal decisions.
-- **Traceable results:** inspections, findings, evidence, source clauses, related clauses, and audit events are persisted in PostgreSQL.
+| Stage | Execution Mode | Uses AI? | Purpose & Safety Lock |
+| :--- | :--- | :--- | :--- |
+| **1. PDF Parsing & Table Extraction** | Offline | Optional (Vision OCR on scans) | Extracts structured legal hierarchy and stitched tables. Scanned pages are locked to `ocr_pending_review` until human verification. |
+| **2. Candidate Rule Drafting** | Offline | Yes (Gemini) | Converts raw clauses into structured rule candidates locked at `status='draft'` and `is_active=False`. |
+| **3. Human Promotion Gate** | Offline | No | Validates fields and evaluator schemas before promoting crisp rules to `status='verified'`, `is_active=True`. |
+| **4. Label Fact Extraction** | Online | Yes (Gemini Vision) | Reads multi-view package images into structured label facts (ingredients, MRP, net quantity, FSSAI license, nutrition table, claims). |
+| **5. Compliance Evaluation** | Online | **No (Pure Python)** | Deterministic evaluators (`presence`, `regex`, `enum_in`, `compare`, `table_lookup`, `forbidden_phrases`) guarantee reproducible verdicts and exact statutory citations. |
+| **6. Personal Health Advisory** | Online | Hybrid (Tier-1 Rules + Optional Tier-2 LLM) | Deterministic allergen, dietary, and custom-avoid alerts always execute first; optional Tier-2 Gemini adds nuanced guidance with automatic fallback. |
 
-### Non-negotiable data-integrity rules
+---
 
-- Clause identity is `(document_sha256, seq)`. Do not use `(document_sha256, cite)` or `(document_sha256, cite, page_start)` as a unique key; Gazette citations can collide.
-- `seq` is the unique integer reading-order position within a document. A citation such as `6(1)(g)` is a legal reference, not a database identity.
-- Keep raw OCR diagnostics separate from human-reviewed override files. Reviewed overrides take precedence during ingestion without overwriting original diagnostics.
-- Keep candidate obligations inactive until a reviewer validates and approves them.
-- Do not create or activate Legal Metrology standard-pack-size obligations from Schedule II until its table has passed manual review and sign-off.
+## Key Features
 
-## 3. Architecture and implementation
+- **Citation-Aware Legal PDF Ingestion:** Parses Chapters, Regulations, Sub-regulations, Clauses, Provisos, Schedules (`I`, `IIA`, `V`), Compendium amendment markers (`3[SCHEDULE – I`, `3[(3)`), and cross-page stitched tables into PostgreSQL + `pgvector`.
+- **Compendium + Delta Regulatory Versioning:** Avoids duplicating 40–85 historical Gazette amendments by ingesting official consolidated FSSAI Compendiums as baselines, tracking newer updates via `supersedes_id`, and gating future-dated rules with `valid_from` / `valid_to` date windows.
+- **Two-Stage Rule Selection (`selector.py`):** Always evaluates baseline mandatory rules alongside `pgvector` semantic rule retrieval for domain-specific categories (`claims`, `dairy`, `vegan`, `fortification`, `infant_nutrition`), while blocking unverified OCR clauses and superseded rules.
+- **Dual-Link Verification & Smart Failover:** Every finding links to the exact page in the official government PDF, a SHA-256-matched Google Drive mirror, and an auto-failover redirect endpoint (`/api/v1/documents/{id}/open`).
+- **Editable Consumer Health Profile:** Supports dietary preferences, common allergens, health conditions, custom avoid lists, and free-text health notes per `X-User-Id`, with zero-Vision-cost advisory recomputation on saved scans.
+- **Downloadable PDF Audit Reports:** Pure-Python PDF report generator (`/api/v1/inspections/{id}/report.pdf`) with embedded clickable citation and backup links.
+- **Built-In Demo UI:** Self-contained web interface served directly at `/` for testing profile updates, package inspections, cached scan reloads, citation links, and PDF downloads.
 
-| Layer | Main location | Responsibility |
-|---|---|---|
-| Configuration | `app/config.py` | Environment settings, API key pools, model fallbacks, and embedding settings |
-| Resilient LLM client | `app/llm_client.py` | API-key rotation, transient retries, dead-model skipping, and model fallback |
-| Database | `app/db/` | Async SQLAlchemy models, sessions, and persistence |
-| PDF block extraction | `app/ingestion/blocks.py` | Native text blocks, language identification, reading order, and Gazette furniture handling |
-| Page routing and OCR | `app/ingestion/page_router.py` | Native/scanned page classification, OCR routing, table/figure extraction, cleanup, and review overrides |
-| Legal hierarchy | `app/ingestion/hierarchy.py` | Rules, clauses, provisos, explanations, schedules, table attachment, and multi-page table stitching |
-| OCR integration | `app/integrations/gemini_ocr.py` | Cached Gemini OCR, output validation, and Tesseract fallback |
-| Vision extraction | `app/vision/extractor.py` | Multi-view package extraction and deterministic fact merge |
-| Quality checks | Integrated/current vision workflow | Image quality checks before vision extraction |
-| Rule selection | `app/rules/selector.py` | Baseline rule retention, semantic narrowing, statutory validity, and supersession filtering |
-| Rule evaluation | `app/rules/engine.py` | Applicability predicate evaluation and deterministic obligation evaluators |
-| Related-clause lookup | `app/rules/citations.py` | Zero-external-API-call pgvector lookup for related verified clauses |
-| PDF ingestion CLI | `scripts/ingest_pdf.py` | PDF-to-JSON and clause-asset pipeline |
-| Clause loading | `scripts/load_clauses.py` | Idempotent document, clause, asset, and embedding persistence |
-| Obligation drafting | `scripts/draft_obligations.py` | Offline LLM-assisted candidate drafting and clause triage |
-| Draft review | `scripts/review_drafts.py` | List, validate, approve, or retire obligation drafts with audit logging |
-| Inspection runner | `scripts/run_t1_inspection.py` | Multi-view extraction, rule evaluation, and persistence |
-| API and web app | `app/main.py`, `app/api/` | FastAPI health, coverage, and inspection endpoints plus local web UI |
+---
 
-### Offline regulatory onboarding
+## System Architecture
 
-1. **Parse:** `scripts/ingest_pdf.py` routes PDF pages, extracts text/tables/assets, and builds citation-addressable clause JSON.
-2. **Validate:** `scripts/validate_clauses.py` checks numbering, hierarchy, tables, markup leakage, and OCR integrity.
-3. **Load and embed:** `scripts/load_clauses.py` persists documents, clauses, assets, and 768-dimensional embeddings.
-4. **Seed:** `scripts/seed_obligations.py` loads verified deterministic obligations.
-5. **Measure coverage:** `scripts/coverage_report.py` reports covered, triaged non-actionable, and uncovered verified clauses.
-6. **Draft candidates:** `scripts/draft_obligations.py` uses Gemini offline to triage clauses and create inactive draft obligations.
-7. **Review:** `scripts/review_drafts.py` validates evaluator/field mappings and records approve or retire decisions in `audit_logs`.
+```mermaid
+flowchart TD
+    subgraph Offline["Offline Regulatory Ingestion & Promotion Pipeline"]
+        PDF["FSSAI / Legal Metrology PDFs<br/>(Compendiums + Recent Deltas)"]
+        Ingest["scripts/ingest_pdf.py<br/>page_router + hierarchy + table stitcher"]
+        Validate["scripts/validate_clauses.py<br/>Structure, OCR & table quality gates"]
+        Load["scripts/load_clauses.py<br/>PostgreSQL + 768-dim pgvector embeddings"]
+        Draft["scripts/draft_obligations.py<br/>Gemini drafts (status='draft', is_active=False)"]
+        Review["scripts/review_drafts.py<br/>Human review -> status='verified', is_active=True"]
 
-### Online label inspection
+        PDF --> Ingest --> Validate --> Load --> Draft --> Review
+    end
 
-1. Accept package views such as `front`, `back`, `nutrition`, and `side`.
-2. Run image-quality checks and multi-view Gemini Vision extraction.
-3. Merge extracted values deterministically into canonical `LabelFacts`.
-4. Build the controlled product profile and select applicable verified obligations.
-5. Evaluate obligations with deterministic Python evaluators.
-6. Enrich `NON_COMPLIANT` and `NEEDS_REVIEW` findings with related verified clauses using stored embeddings—no embedding API call during citation lookup.
-7. Persist the inspection, findings, and audit metadata.
+    subgraph Storage["PostgreSQL 16 + pgvector"]
+        DB[("Documents & Clauses<br/>Obligations & Version Links<br/>Inspections, Findings & Profiles")]
+    end
 
-## 4. Technology stack
+    Load --> DB
+    Review --> DB
 
-| Area | Technology |
-|---|---|
-| Runtime | Python 3.11+ (tested on Python 3.12) |
-| API and web | FastAPI, Uvicorn, local HTML/Jinja UI |
-| Database | PostgreSQL 16 + pgvector (Docker Compose, port `5433`) |
-| ORM and migrations | SQLAlchemy 2.0 async, asyncpg, Alembic |
-| PDF processing | PyMuPDF (`pymupdf`) |
-| OCR and vision | Gemini API, disk OCR cache, review overrides, Tesseract fallback |
-| Embeddings | `gemini-embedding-001`, `output_dimensionality=768`, L2-normalized |
-| Rule evaluation | Deterministic Python evaluators and SQLAlchemy |
-| Testing | pytest |
+    subgraph Online["Online Inspection & Advisory Pipeline (FastAPI)"]
+        Upload["Multi-View Package Photos<br/>+ X-User-Id Profile"]
+        Extract["Vision Extractor<br/>Structured label facts"]
+        Select["Rule Selector<br/>Baseline + pgvector semantic match<br/>Filters: verified, active, date window, non-superseded"]
+        Engine["Deterministic Rule Engine<br/>presence | regex | enum_in | compare | table_lookup | forbidden_phrases"]
+        Advisory["Hybrid Personal Advisory<br/>Tier-1 deterministic rules + Optional Tier-2 Gemini"]
+        Output["JSON Findings + Dual Citation Links<br/>+ Pure-Python PDF Report"]
 
-## 5. Database schema
+        Upload --> Extract --> Select --> Engine --> Advisory --> Output
+    end
 
-| Table | Purpose | Key fields |
-|---|---|---|
-| `sources` | Regulatory authorities | `code`, `name` |
-| `documents` | Ingested Gazette PDFs | `document_sha256`, `title`, `notification_number`, `effective_from`, `effective_to` |
-| `clauses` | Parsed provisions and tables | `(document_sha256, seq)`, `cite`, `path`, `text`, `payload`, `verification_status`, `actionable`, `embedding` |
-| `clause_assets` | Extracted figures and symbols | `clause_id`, `page`, `bbox`, `path`, `sha256` |
-| `obligations` | Executable statutory rules | `rule_code`, `clause_id`, `category`, `severity`, `evaluator_type`, `params`, `applicability`, `status`, `is_active`, validity dates, `supersedes_id` |
-| `inspections` | Multi-view inspection sessions | `product_name`, `product_category`, `overall_status`, `extracted_facts`, `image_metadata` |
-| `findings` | Per-rule deterministic results | `inspection_id`, `obligation_id`, `clause_id`, `status`, observed/expected values, rationale, evidence |
-| `audit_logs` | Governance and audit trail | `actor`, `action`, `entity_type`, `entity_id`, `details` |
-
-## 6. Regulatory corpus
-
-| Regulation | Source PDF | Stored clauses | Notes |
-|---|---|---:|---|
-| FSSAI Labelling and Display Regulations, 2020 | `Fassai_ad_label_claims.pdf` | 276 | Regulations 1–13 and Schedules I–II |
-| FSSAI Packaging Regulations, 2018 | `Fassai_packaging_rules.pdf` | 64 | Five schedules |
-| Legal Metrology (Packaged Commodities) Rules, 2011 | `TheLegalMetrologicalAct2011.pdf` | 274 | Rules 1–34 and Schedules I–VII; Schedule II pack-size table remains gated on manual sign-off |
-| **Total** | | **614** | 588 text-bearing clauses embedded; 26 empty/structural rows skipped |
-
-Run `python -m scripts.coverage_report --show-uncovered 3` to get live coverage counts from PostgreSQL.
-
-## 7. Active obligation coverage
-
-There are currently **24 verified and active obligations**.
-
-| Regulation | Active rules | Main coverage |
-|---|---:|---|
-| FSSAI Labelling and Display 2020 | 14 | Food name, ingredients, nutrition, veg/non-veg symbol, batch/lot, expiry/use-by, manufacturing/packaging date, FSSAI licence, country of origin, allergens, PDP numeral height |
-| Legal Metrology 2011 | 9 | Manufacturer/packer/importer details, generic name, net quantity, applicable date marking, MRP, consumer care, numeral height, qualified-quantity restrictions, SI units |
-| FSSAI Packaging 2018 | 1 | Food-grade packaging material declaration |
-| **Total** | **24** | |
-
-### Key applicability and exemption behavior
-
-- FSSAI Regulation 5(2) ingredient-list checks are skipped for detected single-ingredient foods.
-- FSSAI Regulation 5(3)(c) nutrition-panel exemptions cover the configured categories such as soluble coffee, tea, salt, water, and chewing gum, subject to the edible-oil condition.
-- FSSAI Regulation 5(12)(a) country-of-origin checks apply when `is_imported=True`.
-- FSSAI Regulation 5(14) allergen checks are selected when `suspected_allergens` exists.
-- Legal Metrology Rule 6(1)(d) is not applied to packaged food under the configured statutory proviso.
-- Legal Metrology Rule 26 small-pack exemption checks require `net_quantity.base_g_or_ml`. If net quantity is missing, the engine returns `NEEDS_REVIEW` rather than silently skipping the rule.
-
-## 8. Rule selection and evaluation
-
-### Two-stage rule selection
-
-1. **Baseline and semantic narrowing:** universal `BASELINE_CATEGORIES` (`mandatory_declaration`, `formatting`, `packaging`) are retained. Domain-specific rules can be narrowed with a product-profile embedding (`semantic_top_k=25`, `max_cosine_distance=0.60`). If the embedding API is unavailable, selection falls back to all in-force rules.
-2. **Statutory validity and supersession:** retain only active, verified obligations whose source clauses are verified and whose obligation/document validity windows include the inspection `as_of` date. Exclude obligations superseded by another active rule.
-
-Currently all 24 active rules belong to baseline categories, so the selector takes the `baseline_only` fast path. Assign domain categories to future claims, commodity-specific, dairy, nutraceutical, or other specialized rules to activate product-profile semantic narrowing.
-
-### Applicability predicate AST
-
-The engine supports recursive `all`, `any`, and `not` predicates, with leaf operators `exists`, `eq`, `ne`, `in`, `not_in`, `gt`, `gte`, `lt`, and `lte`.
-
-Applicability is three-state: `APPLICABLE`, `NOT_APPLICABLE`, or `UNKNOWN`. Missing required facts produce `NEEDS_REVIEW` rather than an unsafe exemption.
-
-### Deterministic evaluators
-
-`presence`, `enum_in`, `regex`, `compare`, `table_lookup`, and `forbidden_phrases`.
-
-Overall inspection outcomes are `COMPLIANT`, `NON_COMPLIANT`, `NEEDS_REVIEW`, or `NOT_APPLICABLE`.
-
-## 9. Real-world validation
-
-| Dataset | Product | Result summary |
-|---|---|---|
-| t1 | Amul Taaza milk (Inspection #13) | 18 `COMPLIANT`, 4 `NOT_APPLICABLE`, 2 `NEEDS_REVIEW`, 0 `NON_COMPLIANT` |
-| t2 | LE CAFÉ soluble coffee (Inspection #23) | 17 `COMPLIANT`, 5 `NOT_APPLICABLE`, 2 `NEEDS_REVIEW`, 0 `NON_COMPLIANT` |
-| t3 | BINGO! potato chips (Inspection #19) | Multi-ingredient checks active; allergens identified; Rule 26 returned `NEEDS_REVIEW` when net weight was absent |
-
-The physical-measurement `NEEDS_REVIEW` results are expected when package dimensions cannot be established from uncalibrated smartphone photos.
-
-## 10. Local setup
-
-### Environment
-
-Create `.env` in the repository root and keep it out of Git:
-
-```dotenv
-DATABASE_URL=postgresql+asyncpg://checker:checker@localhost:5433/checker
-
-GEMINI_API_KEY=your_primary_key
-GEMINI_API_KEYS=your_backup_key_1,your_backup_key_2
-GEMINI_VISION_API_KEY=your_vision_key
-GEMINI_DRAFT_API_KEY=your_draft_key
-
-GEMINI_MODEL=gemini-3.5-flash-lite
-GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.8-flash
-GEMINI_MAX_RETRIES=3
-GEMINI_RETRY_BASE_SECONDS=1.5
-
-EMBEDDING_MODEL=gemini-embedding-001
-EMBEDDING_DIM=768
+    DB --> Select
+    DB --> Advisory
+    Engine --> DB
 ```
 
-Install dependencies using the repository's configured environment/dependency files, then start PostgreSQL and apply migrations:
+### How the Modules Fit Together
+
+1. **Ingestion Layer (`app/ingestion/`):**
+   - `page_router.py`: Routes each PDF page by text density and language (native text vs. OCR fallback), extracts ruled tables (`pymupdf:lines`) and figure bounding boxes, and records `document_sha256`.
+   - `blocks.py` & `geometry.py`: Cleans overprint artifacts and handles spatial bounding-box reading order.
+   - `hierarchy.py`: Builds the legal citation tree (`parse`, `flatten`), strips running headers/footers and Compendium amendment prefixes, stitches multi-page tables across page breaks (`link_multipage_tables`), and binds tables to their owning regulation or Schedule (`attach_tables_to_records`).
+   - `visuals.py`: Extracts embedded regulatory logos/symbols (e.g., Veg/Non-Veg dots, Radura, FSSAI logos) into `clause_assets/`.
+2. **Data Layer (`PostgreSQL` + `pgvector` + `Alembic`):**
+   - **Documents & Clauses:** Stores statutory provenance (`official_url`, `mirror_url`, `local_pdf_path`, `document_sha256`), clause text, structured table JSONB (`payload`), `verification_status`, and `768`-dim `gemini-embedding-001` vectors.
+   - **Obligations:** Declarative, versioned rules (`rule_code`, `category`, `evaluator_type`, `params`, `applicability`, `supersedes_id`, `valid_from`, `valid_to`).
+   - **Inspections, Findings & Profiles:** Persists extracted label facts, deterministic verdicts (`COMPLIANT`, `NON_COMPLIANT`, `NEEDS_REVIEW`, `NOT_APPLICABLE`), citation links, and user health profiles.
+3. **Rule Engine & Advisory Layer (`app/rules/`):**
+   - Enforces strict safety gates: refuses to execute rules backed by `ocr_pending_review` or `native_unreviewed` clauses, skips superseded obligations, and respects `as_of` effective date windows.
+   - Evaluates extracted label facts using pure Python evaluators for consistent, auditable results.
+4. **API & Presentation Layer (`app/main.py`, `app/api/v1/`):**
+   - Exposes REST endpoints for inspections, profiles, document failover links, coverage metrics, and PDF report export, plus the local Demo UI at `/`.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Backend API** | FastAPI, Uvicorn, Pydantic |
+| **Database & Vector Search** | PostgreSQL 16, `pgvector`, SQLAlchemy (async), Alembic |
+| **PDF Parsing & Table Extraction** | PyMuPDF (`pymupdf`), custom legal hierarchy & multi-page table stitcher |
+| **Vision Extraction & Embeddings** | Google Gemini Vision, `gemini-embedding-001` (`768`-dim) |
+| **Report Generation** | Pure-Python PDF report builder |
+| **Testing** | `pytest` (104+ unit, API, PDF report, and golden-parse regression tests) |
+| **Containerization** | Docker Compose |
+
+---
+
+## Repository Structure
+
+```text
+checker/
+├── app/
+│   ├── main.py                  # FastAPI entrypoint, health check, and built-in Demo UI (/)
+│   ├── api/v1/
+│   │   ├── inspections.py       # Run inspections, load saved scans, recompute advisory, PDF export
+│   │   ├── profile.py           # User health profile CRUD + selectable options
+│   │   └── documents.py         # Corpus coverage metrics & official/mirror document failover
+│   ├── ingestion/
+│   │   ├── page_router.py       # Native vs. OCR page routing, table & figure detection
+│   │   ├── hierarchy.py         # Legal citation tree parser & cross-page table stitching
+│   │   ├── blocks.py            # Text block normalization & overprint cleanup
+│   │   ├── geometry.py          # Bounding-box & spatial helpers
+│   │   └── visuals.py           # Regulatory symbol & figure asset extraction
+│   └── rules/                   # Semantic rule selector, deterministic evaluators, hybrid advisory
+├── scripts/
+│   ├── ingest_pdf.py            # Parse a regulatory PDF into clauses.json + pages.json
+│   ├── validate_clauses.py      # Automated parse validation (tables, leaks, OCR review gates)
+│   ├── load_clauses.py          # Load clauses into PostgreSQL & backfill pgvector embeddings
+│   ├── draft_obligations.py     # Offline Gemini obligation drafting (locked to draft/inactive)
+│   └── review_drafts.py         # CLI for human review, categorization, and rule promotion
+├── migrations/                  # Alembic database migrations
+├── tests/                       # Pytest regression suite (golden hierarchy, rules, API, PDF)
+├── FoodLaws/                    # Raw source regulatory PDFs (FSSAI Compendiums, LM Rules)
+├── build/                       # Per-regulation parsed JSON outputs (build/<slug>/) & OCR cache
+├── clause_assets/               # Cropped statutory logos & symbol assets
+├── test_images/                 # Sample multi-view product packaging photos
+├── docker-compose.yml           # PostgreSQL 16 + pgvector service
+├── alembic.ini
+├── pyproject.toml
+├── requirements.txt
+├── requirements-dev.txt
+└── requirements-ocr-local.txt
+```
+
+---
+
+## Quick Start
+
+### 1. Environment Setup
 
 ```bash
-docker compose up -d
-docker compose exec -T db pg_isready -U checker -d checker
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+Configure your `.env` file with your PostgreSQL connection string and Gemini API key (`GEMINI_API_KEY`).
+
+### 2. Start PostgreSQL (`pgvector`) & Apply Migrations
+
+```bash
+docker compose up -d db
 alembic upgrade head
 ```
 
-## 11. Daily workflows and commands
-
-### Run tests
+### 3. Run the Test Suite
 
 ```bash
 python -m pytest -q
 ```
 
-### Seed verified obligations and report coverage
+### 4. Launch the API & Demo UI
 
 ```bash
-python -m scripts.seed_obligations
-python -m scripts.coverage_report --show-uncovered 3
+uvicorn app.main:app --reload --port 8000
 ```
 
-### Draft candidate obligations
+- **Demo UI:** `http://127.0.0.1:8000/`
+- **Interactive Swagger Docs:** `http://127.0.0.1:8000/docs`
+- **Health Check:** `http://127.0.0.1:8000/health`
 
-Filter by document and citation prefix to target substantive clauses. Drafts remain inactive until reviewed.
+---
+
+## Onboarding a New Regulatory PDF
+
+Use official **FSSAI Compendiums** as the baseline (rather than 40–85 individual Gazette amendments), and ingest individual amendment PDFs only for notifications newer than the Compendium's version date.
+
+### 1. Parse & Validate into `build/<slug>/`
 
 ```bash
-python -m scripts.draft_obligations \
-    --limit 5 \
-    --doc "FSSAI Labelling" \
-    --cite-prefix "5(" \
-    --dry-run
+mkdir -p build/<slug>
+python -m scripts.ingest_pdf FoodLaws/<regulation>.pdf \
+  --clauses-json build/<slug>/clauses.json \
+  --json build/<slug>/pages.json \
+  --asset-dir clause_assets/<slug> \
+  --validate
 ```
 
-Remove `--dry-run` to persist triage and candidate drafts.
-
-### Review drafts
+### 2. Load Clauses & Generate `pgvector` Embeddings
 
 ```bash
+python -m scripts.load_clauses build/<slug>/clauses.json --title "<Regulation Title>"
+```
+
+If an embedding batch hits rate limits, resume without re-inserting clauses:
+
+```bash
+python -m scripts.load_clauses --backfill-embeddings --batch-size 40
+```
+
+### 3. Attach Official Govt PDF & Google Drive Mirror Links
+
+```bash
+docker compose exec -T db psql -U checker -d checker -c \
+  "UPDATE documents SET official_url = '<OFFICIAL_URL>', mirror_url = '<DRIVE_URL>', local_pdf_path = 'FoodLaws/<regulation>.pdf' WHERE id = <DOC_ID>;"
+```
+
+### 4. Draft & Promote Verified Rules
+
+```bash
+python -m scripts.draft_obligations --doc "<Regulation Title>"
 python -m scripts.review_drafts list
-python -m scripts.review_drafts approve RULE_CODE_1 RULE_CODE_2
-python -m scripts.review_drafts retire RULE_CODE_3
 ```
 
-Approval validates evaluator types and known fact fields before promoting an obligation to verified/active. Retire noisy candidates rather than leaving them eligible for evaluation.
+Promote only concrete, on-pack verifiable obligations; assign domain categories (e.g., `claims`, `vegan`, `fortification`) for semantic retrieval; set `valid_from` on future-dated amendments; and link replacements via `supersedes_id`.
 
-### Run multi-view inspection
+### 5. Re-Run Regression Tests
 
 ```bash
-python -u -m scripts.run_t1_inspection
+python -m pytest -q
 ```
 
-### Local web interface
+---
 
-The local web UI is available at:
+## API Endpoints Overview
 
-```text
-http://127.0.0.1:8000/
-```
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Built-in Demo UI |
+| `GET` | `/health` | Service health check |
+| `POST` | `/api/v1/inspections` | Upload multi-view package photos, extract facts, run deterministic compliance checks & personal advisory |
+| `GET` | `/api/v1/inspections/{id}` | Retrieve saved inspection (`recompute_advisory=true` re-evaluates profile fit with zero Vision API calls) |
+| `GET` | `/api/v1/inspections/{id}/report.pdf` | Download pure-Python PDF compliance & advisory report with clickable legal links |
+| `GET` | `/api/v1/profile/options` | List supported dietary preferences, allergens, and health conditions |
+| `GET` / `PUT` / `DELETE` | `/api/v1/profile` | Read, save/update, or clear consumer health profile (keyed by `X-User-Id` header) |
+| `GET` | `/api/v1/coverage` | Corpus verification and rule coverage metrics |
+| `GET` | `/api/v1/documents/{id}/open` | Smart `302` redirect to official government PDF with automatic mirror failover |
 
-The current application exposes the web interface, `/api/v1/coverage`, `POST /api/v1/inspections`, and `GET /api/v1/inspections/{id}`.
+---
 
-## 12. Technical caveats and next work
+## Disclaimer
 
-- **Domain rule categories:** all current rules use baseline categories. Add appropriate domain categories as specialized regulations and obligations are onboarded so semantic rule narrowing is exercised.
-- **Nutrition/health claims:** general marketing descriptors such as `100% PURE COFFEE` should not automatically count as nutrition or health claims. Add a dedicated `nutrition_or_health_claims` fact before implementing claim-specific regulation checks.
-- **Physical measurements:** PDP area, minimum text height, numeral height, and symbol size require calibrated measurements or user-supplied measurements. Uncalibrated 2D photos should continue to produce `NEEDS_REVIEW` for these checks.
-- **LM 2011 Schedule II:** do not author or activate standard-pack-size obligations until the pack-size table has been manually verified and signed off.
-- **Audit selection metadata:** ensure the rule-selection mode (for example, `baseline_only` or `hybrid_pgvector_and_rules`) is stored in `AuditLog.details` for each inspection.
-- **Additional regulatory sources:** candidate future sources include FSSAI Advertising & Claims, newer FSSAI Labelling & Display amendments/compendia, and Legal Metrology amendments. Ingest each source with its notification/effective dates and supersession relationships; do not treat future-dated provisions as currently applicable.
-
-## 13. Operational guardrails
-
-- Keep `.env`, API keys, database credentials, and private inspection images out of Git.
-- Do not edit an Alembic migration that has already been applied; create a new migration for schema changes.
-- Keep `NEEDS_REVIEW` as an explicit non-passing outcome when required facts or measurements are missing.
-- Do not call Gemini during deterministic rule evaluation or related-clause lookup; use persisted obligations and stored embeddings.
-- Keep every obligation linked to its source clause and document version, and record every draft approval/retirement in the audit trail.
-- Do not treat LLM-generated candidates as legal rules until a reviewer validates the clause, evaluator, fields, parameters, applicability, and effective dates.
+This tool assists with automated food-label auditing and consumer awareness using published Indian regulatory texts. Official Gazette notifications prevail over compendiums in case of discrepancy, and personalized health advisories are informational only—not medical or legal advice.
