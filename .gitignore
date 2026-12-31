@@ -39,3 +39,4 @@ ocr_failures/
 *.db
 *.sqlite
 *.sqlite3
+.neon
