@@ -1,12 +1,16 @@
 class AppConfig {
   const AppConfig._();
 
-  /// Base URL of the FastAPI Label Compliance backend (no trailing slash).
-  /// Android emulator localhost alias is `http://10.0.2.2:8000`.
+  /// Production live Render HTTPS backend (default for all regular users).
+  /// Admins can temporarily switch to localhost/custom servers inside the
+  /// Admin Panel → Server tab.
   static const String defaultApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: 'https://lablechecker.onrender.com',
   );
+
+  static const String localEmulatorUrl = 'http://10.0.2.2:8000';
+  static const String localUsbUrl = 'http://127.0.0.1:8000';
 
   /// Defaults to live FastAPI backend (`false`). Users can switch Demo Mock
   /// Mode ON anytime inside Settings if the backend is offline.
