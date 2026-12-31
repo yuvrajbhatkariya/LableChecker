@@ -45,6 +45,9 @@ class Settings:
     gemini_max_retries: int
     gemini_retry_base_seconds: float
     database_url: str = "postgresql+asyncpg://checker:checker@localhost:5433/checker"
+    auth_secret_key: str = "dev-insecure-change-me-in-production"
+    auth_token_ttl_hours: int = 168
+    google_oauth_client_id: str | None = None
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
     gemini_api_keys: tuple[str, ...] = ()
@@ -115,6 +118,12 @@ class Settings:
                 "DATABASE_URL",
                 "postgresql+asyncpg://checker:checker@localhost:5433/checker",
             ),
+            auth_secret_key=(
+                os.getenv("AUTH_SECRET_KEY", "").strip()
+                or "dev-insecure-change-me-in-production"
+            ),
+            auth_token_ttl_hours=_env_int("AUTH_TOKEN_TTL_HOURS", 168, minimum=1),
+            google_oauth_client_id=(os.getenv("GOOGLE_OAUTH_CLIENT_ID") or "").strip() or None,
             embedding_model=os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
             embedding_dim=_env_int("EMBEDDING_DIM", 768),
             gemini_api_keys=tuple(all_keys),
