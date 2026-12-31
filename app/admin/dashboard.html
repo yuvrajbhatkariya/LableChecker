@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LabelCompliance — Admin Console</title>
+  <style>
+    :root {
+      --navy: #142D4E;
+      --navy-dark: #0D1F37;
+      --teal: #0D9488;
+      --teal-soft: #E6F7F5;
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --pass: #15803D; --pass-bg: #ECFDF3;
+      --fail: #B91C1C; --fail-bg: #FEF2F2;
+      --warn: #B45309; --warn-bg: #FFFBEB;
+      --na: #475569;   --na-bg: #F1F5F9;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #1A61C2; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button {
+      font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid transparent;
+      padding: 8px 14px; font-weight: 600; font-size: 13px; transition: .15s;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: #0B7A70; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-dark); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #F8FAFC; }
+    .btn-danger { background: var(--fail-bg); color: var(--fail); border-color: #FECACA; }
+    .btn-danger:hover { background: #FEE2E2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    input, select {
+      font: inherit; font-size: 13px; padding: 8px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,.12); }
+
+    /* Login Gate */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: linear-gradient(180deg, var(--navy) 0%, #0D1F37 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 16px;
+      padding: 32px; box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 10px; background: var(--navy);
+      color: #22D3EE; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 17px; letter-spacing: -.5px;
+    }
+    .login-card h1 { margin: 14px 0 4px; font-size: 22px; color: var(--navy); }
+    .login-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .field input { width: 100%; padding: 10px 12px; }
+    .alert-err {
+      background: var(--fail-bg); color: var(--fail); border: 1px solid #FECACA;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none;
+    }
+    .hint-box {
+      margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #F8FAFC;
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.5;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #F1F5F9; padding: 1px 5px; border-radius: 4px; }
+
+    /* App Shell */
+    .shell { display: none; min-height: 100vh; }
+    .sidebar {
+      width: 248px; background: var(--navy); color: #CBD5E1; position: fixed;
+      inset: 0 auto 0 0; display: flex; flex-direction: column; padding: 20px 14px; z-index: 20;
+    }
+    .side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .side-brand strong { color: #fff; font-size: 15px; display: block; }
+    .side-brand span { font-size: 11px; color: #94A3B8; }
+    .nav { margin-top: 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav button {
+      width: 100%; text-align: left; background: transparent; color: #CBD5E1;
+      padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; gap: 10px; font-weight: 500;
+    }
+    .nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav button.active { background: var(--teal); color: #fff; font-weight: 600; }
+    .side-foot { border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; font-size: 12px; }
+    .side-foot .email { color: #fff; font-weight: 600; margin-bottom: 8px; word-break: break-all; }
+
+    .main { margin-left: 248px; padding: 24px 28px 48px; min-height: 100vh; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 22px;
+    }
+    .topbar h2 { margin: 0; font-size: 22px; color: var(--navy); }
+    .topbar .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Cards & Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .kpi .lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi .val { font-size: 28px; font-weight: 800; color: var(--navy); margin-top: 6px; letter-spacing: -.5px; }
+    .kpi .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .kpi.teal .val { color: var(--teal); }
+    .kpi.fail .val { color: var(--fail); }
+    .kpi.warn .val { color: var(--warn); }
+    .kpi.pass .val { color: var(--pass); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card h3 { margin: 0; font-size: 15px; color: var(--navy); }
+
+    /* Bars */
+    .bar-row { margin-bottom: 10px; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 9px; background: #EEF2F6; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); background: #F8FAFC; }
+    td { padding: 11px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    tr:hover td { background: #FAFBFD; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .pill.COMPLIANT, .pill.active, .pill.pass { background: var(--pass-bg); color: var(--pass); }
+    .pill.NON_COMPLIANT, .pill.disabled, .pill.fail { background: var(--fail-bg); color: var(--fail); }
+    .pill.NEEDS_REVIEW, .pill.warn, .pill.inspector { background: var(--warn-bg); color: var(--warn); }
+    .pill.NOT_APPLICABLE, .pill.PENDING, .pill.guest, .pill.consumer { background: var(--na-bg); color: var(--na); }
+    .pill.admin { background: var(--teal-soft); color: var(--teal); }
+    .tag { display: inline-block; font-size: 11px; background: #EEF2F6; color: #334155; padding: 2px 7px; border-radius: 6px; margin: 2px 3px 2px 0; }
+    .empty { padding: 32px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* Drawer */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,.42); z-index: 50; display: none; justify-content: flex-end; }
+    .drawer { width: min(500px, 100vw); height: 100%; background: #fff; padding: 24px; overflow-y: auto; box-shadow: -8px 0 30px rgba(0,0,0,.15); }
+    .drawer h3 { margin: 0 0 4px; color: var(--navy); font-size: 18px; }
+    .d-sec { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
+    .d-sec h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .kv { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px dashed #F1F5F9; gap: 12px; }
+    .kv span:first-child { color: var(--muted); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    @media (max-width: 820px) {
+      .sidebar { position: static; width: 100%; flex-direction: row; align-items: center; overflow-x: auto; padding: 12px; }
+      .nav { flex-direction: row; margin: 0 12px; }
+      .side-foot { border-top: 0; padding-top: 0; margin-left: auto; }
+      .main { margin-left: 0; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sign In Gate -->
+<div class="login-wrap" id="loginGate">
+  <div class="login-card">
+    <div class="brand-mark">LC</div>
+    <h1>Admin Console</h1>
+    <p>LabelCompliance analytics, user profiles, inspections &amp; audit logs.</p>
+    <div class="alert-err" id="loginErr"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="adminEmail">Admin Email</label>
+        <input id="adminEmail" type="email" placeholder="admin@labelcompliance.in" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" placeholder="••••••••" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; padding:11px;" id="loginBtn">Sign In to Admin Console</button>
+    </form>
+    <div class="hint-box">
+      Need an admin account? Run locally:<br />
+      <code>.venv/bin/python scripts/create_admin.py --email admin@labelcompliance.in --password YourPassword123!</code>
+    </div>
+  </div>
+</div>
+
+<!-- Main Admin Console -->
+<div class="shell" id="appShell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark">LC</div>
+      <div>
+        <strong>LabelCompliance</strong>
+        <span>Admin Server</span>
+      </div>
+    </div>
+    <nav class="nav" id="sideNav">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="users">Users &amp; Profiles</button>
+      <button data-tab="inspections">Inspections</button>
+      <button data-tab="documents">Regulatory Corpus</button>
+      <button data-tab="audit">Audit Logs</button>
+    </nav>
+    <div class="side-foot">
+      <div class="email" id="adminIdentity">Admin</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="/" style="color:#94A3B8; font-size:12px;">Demo UI</a>
+        <span style="color:#475569;">·</span>
+        <a href="/docs" style="color:#94A3B8; font-size:12px;">API Docs</a>
+        <span style="color:#475569;">·</span>
+        <a href="#" id="logoutBtn" style="color:#FCA5A5; font-size:12px;">Log Out</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="pageTitle">Analytics Overview</h2>
+        <div class="sub" id="pageSub">Live metrics from PostgreSQL &amp; pgvector</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn-outline" id="refreshBtn">Refresh Data</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h3>Scans Over Last 14 Days</h3></div>
+          <div id="dailyChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h3>Statutory Verdict Distribution</h3></div>
+          <div id="verdictChart"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h3>Top Flagged Rule Codes</h3></div>
+          <div id="topRulesBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h3>User Health &amp; Allergen Insights</h3></div>
+          <div id="healthInsights"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>Regulatory Clause Coverage</h3></div>
+        <div id="corpusSummary"></div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="view" id="view-users">
+      <div class="card">
+        <div class="card-hd">
+          <h3>Registered Accounts &amp; Guest Health Profiles</h3>
+          <div class="toolbar">
+            <input id="userSearch" placeholder="Search name, email, ID..." />
+            <select id="userRoleFilter">
+              <option value="all">All roles</option>
+              <option value="consumer">Consumer</option>
+              <option value="inspector">Inspector</option>
+              <option value="admin">Admin</option>
+              <option value="guest">Guest device</option>
+            </select>
+            <button class="btn-outline btn-sm" id="exportUsersBtn">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Role</th><th>Auth</th><th>Health Profile</th><th>Scans</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSPECTIONS -->
+    <section class="view" id="view-inspections">
+      <div class="card">
+        <div class="card-hd">
+          <h3>All Product Inspections</h3>
+          <div class="toolbar">
+            <input id="inspSearch" placeholder="Search product, ID, email..." />
+            <select id="inspStatusFilter">
+              <option value="all">All verdicts</option>
+              <option value="COMPLIANT">COMPLIANT</option>
+              <option value="NEEDS_REVIEW">NEEDS_REVIEW</option>
+              <option value="NON_COMPLIANT">NON_COMPLIANT</option>
+              <option value="PENDING">PENDING</option>
+            </select>
+            <button class="btn-outline btn-sm" id="exportInspBtn">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Product</th><th>Owner</th><th>Verdict</th><th>Findings</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="inspBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTS -->
+    <section class="view" id="view-documents">
+      <div id="docsGrid" class="grid-2"></div>
+    </section>
+
+    <!-- AUDIT LOGS -->
+    <section class="view" id="view-audit">
+      <div class="card">
+        <div class="card-hd">
+          <h3>Immutable Audit Trail</h3>
+          <input id="auditSearch" placeholder="Filter actor, action, entity..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- User Detail Drawer -->
+<div class="drawer-bg" id="drawerBg">
+  <div class="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+      <div>
+        <h3 id="dName">User</h3>
+        <div style="font-size:13px; color:var(--muted);" id="dEmail"></div>
+      </div>
+      <button class="btn-outline btn-sm" id="closeDrawer">Close</button>
+    </div>
+    <div id="drawerContent"></div>
+  </div>
+</div>
+
+<script>
+const TOKEN_KEY = "lc_admin_token";
+let activeTab = "overview";
+let cachedUsers = [];
+let cachedInspections = [];
+
+const esc = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—";
+
+function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
+function authHeaders() { return { "Authorization": "Bearer " + getToken(), "Content-Type": "application/json" }; }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } });
+  if (res.status === 401 || res.status === 403) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    showLogin("Session expired or account is not an administrator.");
+    throw new Error("Unauthorized");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || "Request failed");
+  return data;
+}
+
+function showLogin(msg = "") {
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("loginGate").style.display = "flex";
+  const err = document.getElementById("loginErr");
+  err.textContent = msg;
+  err.style.display = msg ? "block" : "none";
+}
+
+function showApp(user) {
+  document.getElementById("loginGate").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  document.getElementById("adminIdentity").textContent = user?.email || "Admin";
+  loadTab(activeTab);
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("loginBtn");
+  const err = document.getElementById("loginErr");
+  err.style.display = "none";
+  btn.disabled = true; btn.textContent = "Signing in...";
+  try {
+    const res = await fetch("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("adminEmail").value.trim(),
+        password: document.getElementById("adminPassword").value,
+      }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail || "Invalid credentials");
+    if (body.user?.role !== "admin") {
+      throw new Error("This account does not have admin privileges. Promote it with scripts/create_admin.py.");
+    }
+    sessionStorage.setItem(TOKEN_KEY, body.access_token);
+    showApp(body.user);
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "Sign In to Admin Console";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", (e) => {
+  e.preventDefault();
+  sessionStorage.removeItem(TOKEN_KEY);
+  showLogin();
+});
+
+const TITLES = {
+  overview: ["Analytics Overview", "Live metrics from PostgreSQL & pgvector"],
+  users: ["Users & Health Profiles", "Registered accounts, guest profiles, roles & activity"],
+  inspections: ["Inspections Explorer", "Audit verdicts, findings counts, PDF exports & cleanup"],
+  documents: ["Regulatory Corpus", "Ingested Indian statutory PDFs & clause coverage"],
+  audit: ["Audit Logs", "Immutable record of admin & user actions"],
+};
+
+document.querySelectorAll("#sideNav button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll("#sideNav button").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + activeTab));
+    const [t, s] = TITLES[activeTab];
+    document.getElementById("pageTitle").textContent = t;
+    document.getElementById("pageSub").textContent = s;
+    loadTab(activeTab);
+  });
+});
+
+document.getElementById("refreshBtn").addEventListener("click", () => loadTab(activeTab));
+
+async function loadTab(tab) {
+  try {
+    if (tab === "overview") await loadOverview();
+    else if (tab === "users") await loadUsers();
+    else if (tab === "inspections") await loadInspections();
+    else if (tab === "documents") await loadDocuments();
+    else if (tab === "audit") await loadAudit();
+  } catch (_) {}
+}
+
+async function loadOverview() {
+  const d = await api("/api/v1/admin/overview");
+  const k = d.kpis;
+  document.getElementById("kpiGrid").innerHTML = [
+    ["Registered Users", k.total_users, `${k.active_users} active`, "teal"],
+    ["Health Profiles", k.total_health_profiles, "Allergy & diet profiles", ""],
+    ["Total Scans", k.total_inspections, `${k.inspections_last_7d} in last 7 days`, ""],
+    ["Non-Compliant", k.non_compliant_scans, "Flagged violations", "fail"],
+    ["Needs Review", k.needs_review_scans, "Physical / manual checks", "warn"],
+    ["Compliant Scans", k.compliant_scans, `${k.total_findings} total findings`, "pass"],
+  ].map(([lbl, val, meta, cls]) =>
+    `<div class="kpi ${cls}"><div class="lbl">${esc(lbl)}</div><div class="val">${val}</div><div class="meta">${esc(meta)}</div></div>`
+  ).join("");
+
+  // 14-day SVG Bar Chart
+  const series = d.daily_scans || [];
+  const maxY = Math.max(1, ...series.map((x) => x.count));
+  const w = 520, h = 155, pad = 22;
+  const bw = (w - pad * 2) / Math.max(1, series.length);
+  const bars = series.map((pt, i) => {
+    const bh = Math.round(((pt.count / maxY) * (h - 46)));
+    const x = pad + i * bw + 4;
+    const y = h - 24 - bh;
+    const dShort = pt.date.slice(5);
+    return `<rect x="${x}" y="${y}" width="${Math.max(8, bw - 8)}" height="${Math.max(2, bh)}" rx="4" fill="${pt.count ? "#0D9488" : "#E2E8F0"}"><title>${pt.date}: ${pt.count} scans</title></rect>` +
+      (pt.count ? `<text x="${x + Math.max(8, bw - 8)/2}" y="${y - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#142D4E">${pt.count}</text>` : "") +
+      (i % 2 === 0 ? `<text x="${x + Math.max(8, bw - 8)/2}" y="${h - 8}" text-anchor="middle" font-size="9" fill="#64748B">${dShort}</text>` : "");
+  }).join("");
+  document.getElementById("dailyChart").innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto;">${bars}</svg>`;
+
+  // Verdict breakdown bars
+  const v = d.verdict_breakdown || {};
+  const vTotal = Math.max(1, Object.values(v).reduce((a, b) => a + b, 0));
+  const vMeta = [
+    ["COMPLIANT", "#15803D"], ["NEEDS_REVIEW", "#B45309"], ["NON_COMPLIANT", "#B91C1C"], ["PENDING", "#64748B"]
+  ];
+  document.getElementById("verdictChart").innerHTML = vMeta.map(([key, col]) => {
+    const val = v[key] || 0;
+    const pct = Math.round((val / vTotal) * 100);
+    return `<div class="bar-row"><div class="bar-lbl"><strong>${key}</strong><span>${val} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div></div>`;
+  }).join("");
+
+  // Top flagged rules
+  const rules = d.top_failed_rules || [];
+  document.getElementById("topRulesBox").innerHTML = rules.length
+    ? `<table><thead><tr><th>Rule Code</th><th>Fail</th><th>Review</th></tr></thead><tbody>` +
+      rules.map((r) => `<tr><td><code>${esc(r.rule_code)}</code></td><td><span class="pill fail">${r.non_compliant}</span></td><td><span class="pill warn">${r.needs_review}</span></td></tr>`).join("") +
+      `</tbody></table>`
+    : `<div class="empty">No flagged rule findings yet.</div>`;
+
+  // Health & allergen insights
+  const diets = (d.diet_breakdown || []).map((x) => `<span class="tag">${esc(x.diet)}: ${x.count}</span>`).join("");
+  const allergens = (d.top_allergens || []).map((x) => `<span class="tag">${esc(x.allergen)}: ${x.count}</span>`).join("");
+  const conds = (d.top_conditions || []).map((x) => `<span class="tag">${esc(x.condition)}: ${x.count}</span>`).join("");
+  document.getElementById("healthInsights").innerHTML =
+    `<div style="margin-bottom:10px;"><div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Dietary Preferences</div>${diets || "—"}</div>` +
+    `<div style="margin-bottom:10px;"><div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Top Allergens</div>${allergens || "—"}</div>` +
+    `<div><div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Health Conditions</div>${conds || "—"}</div>`;
+
+  // Corpus coverage bars
+  const docs = d.corpus?.documents || [];
+  document.getElementById("corpusSummary").innerHTML = docs.map((doc) => {
+    const pct = doc.verified ? Math.round((doc.covered / doc.verified) * 100) : 0;
+    return `<div class="bar-row"><div class="bar-lbl"><strong>${esc(doc.title)}</strong><span>${doc.covered} covered / ${doc.verified} verified (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--teal);"></div></div></div>`;
+  }).join("");
+}
+
+async function loadUsers() {
+  const q = encodeURIComponent(document.getElementById("userSearch").value.trim());
+  const role = encodeURIComponent(document.getElementById("userRoleFilter").value);
+  const d = await api(`/api/v1/admin/users?q=${q}&role=${role}`);
+  cachedUsers = d.items || [];
+  const tbody = document.getElementById("usersBody");
+  if (!cachedUsers.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">No users match your filter.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = cachedUsers.map((u) => {
+    const prof = u.has_health_profile
+      ? `<span class="pill COMPLIANT">${esc(u.dietary_preference || "any")} · ${u.allergens.length} allergens</span>`
+      : `<span class="pill NOT_APPLICABLE">Not set</span>`;
+    return `<tr>
+      <td><strong>${esc(u.name)}</strong><div style="font-size:11px; color:var(--muted);">${esc(u.email || u.user_id)}</div></td>
+      <td><span class="pill ${esc(u.role)}">${esc(u.role)}</span></td>
+      <td>${esc(u.auth_provider)}</td>
+      <td>${prof}</td>
+      <td><strong>${u.scan_count}</strong></td>
+      <td><span class="pill ${u.is_active ? "active" : "disabled"}">${u.is_active ? "Active" : "Disabled"}</span></td>
+      <td><button class="btn-outline btn-sm" onclick="openUser('${esc(u.user_id)}')">View</button></td>
+    </tr>`;
+  }).join("");
+}
+
+async function openUser(uid) {
+  const d = await api(`/api/v1/admin/users/${encodeURIComponent(uid)}`);
+  const u = d.user;
+  const p = d.health_profile;
+  document.getElementById("dName").textContent = u.name;
+  document.getElementById("dEmail").textContent = u.email || `Guest ID: ${u.user_id}`;
+
+  const controls = u.is_registered ? `
+    <div class="d-sec">
+      <h4>Admin Controls</h4>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="dRoleSel">
+          <option value="consumer" ${u.role==="consumer"?"selected":""}>consumer</option>
+          <option value="inspector" ${u.role==="inspector"?"selected":""}>inspector</option>
+          <option value="admin" ${u.role==="admin"?"selected":""}>admin</option>
+        </select>
+        <button class="btn-navy btn-sm" onclick="saveUserRole('${esc(u.user_id)}')">Save Role</button>
+        <button class="btn-sm ${u.is_active ? "btn-danger" : "btn-primary"}" onclick="toggleUserActive('${esc(u.user_id)}', ${!u.is_active})">
+          ${u.is_active ? "Disable Account" : "Re-Enable"}
+        </button>
+      </div>
+    </div>` : "";
+
+  const profHtml = p ? `
+    <div class="kv"><span>Diet</span><strong>${esc(p.dietary_preference)}</strong></div>
+    <div class="kv"><span>Allergens</span><span>${(p.allergens||[]).map(a=>`<span class="tag">${esc(a)}</span>`).join("") || "None"}</span></div>
+    <div class="kv"><span>Health Conditions</span><span>${(p.health_conditions||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join("") || "None"}</span></div>
+    <div class="kv"><span>Custom Avoid</span><span>${(p.custom_avoid_list||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("") || "None"}</span></div>
+    <div class="kv"><span>Other Allergies</span><span>${esc(p.other_allergies || "—")}</span></div>
+    <div class="kv"><span>Health Notes</span><span>${esc(p.other_health_notes || "—")}</span></div>
+    <div class="kv"><span>Updated</span><span>${fmtDate(p.updated_at)}</span></div>
+  ` : `<div style="font-size:13px; color:var(--muted);">No health or allergy profile submitted yet.</div>`;
+
+  const scansHtml = (d.recent_inspections || []).length
+    ? d.recent_inspections.map((s) =>
+        `<div class="kv"><span>#${s.inspection_id} ${esc(s.product_name || "Product")}</span><span class="pill ${esc(s.overall_status)}">${esc(s.overall_status)}</span></div>`
+      ).join("")
+    : `<div style="font-size:13px; color:var(--muted);">No scans yet.</div>`;
+
+  document.getElementById("drawerContent").innerHTML = `
+    <div class="d-sec">
+      <h4>Account Details</h4>
+      <div class="kv"><span>User ID</span><code>${esc(u.user_id)}</code></div>
+      <div class="kv"><span>Auth Provider</span><strong>${esc(u.auth_provider)}</strong></div>
+      <div class="kv"><span>Organization</span><span>${esc(u.organization || "—")}</span></div>
+      <div class="kv"><span>Created</span><span>${fmtDate(u.created_at)}</span></div>
+    </div>
+    ${controls}
+    <div class="d-sec"><h4>Health &amp; Allergy Profile</h4>${profHtml}</div>
+    <div class="d-sec"><h4>Recent Scans (${(d.recent_inspections||[]).length})</h4>${scansHtml}</div>
+  `;
+  document.getElementById("drawerBg").style.display = "flex";
+}
+
+async function saveUserRole(uid) {
+  const role = document.getElementById("dRoleSel").value;
+  try {
+    await api(`/api/v1/admin/users/${encodeURIComponent(uid)}`, { method: "PATCH", body: JSON.stringify({ role }) });
+    await openUser(uid); await loadUsers();
+  } catch (e) { alert(e.message); }
+}
+
+async function toggleUserActive(uid, next) {
+  try {
+    await api(`/api/v1/admin/users/${encodeURIComponent(uid)}`, { method: "PATCH", body: JSON.stringify({ is_active: next }) });
+    await openUser(uid); await loadUsers();
+  } catch (e) { alert(e.message); }
+}
+
+document.getElementById("closeDrawer").addEventListener("click", () => { document.getElementById("drawerBg").style.display = "none"; });
+document.getElementById("drawerBg").addEventListener("click", (e) => { if (e.target.id === "drawerBg") e.target.style.display = "none"; });
+document.getElementById("userSearch").addEventListener("input", debounce(loadUsers, 220));
+document.getElementById("userRoleFilter").addEventListener("change", loadUsers);
+
+async function loadInspections() {
+  const q = encodeURIComponent(document.getElementById("inspSearch").value.trim());
+  const st = encodeURIComponent(document.getElementById("inspStatusFilter").value);
+  const d = await api(`/api/v1/admin/inspections?q=${q}&status=${st}`);
+  cachedInspections = d.items || [];
+  const tbody = document.getElementById("inspBody");
+  if (!cachedInspections.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">No inspections found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = cachedInspections.map((x) => {
+    const c = x.finding_counts || {};
+    return `<tr>
+      <td><code>#${x.inspection_id}</code></td>
+      <td><strong>${esc(x.product_name)}</strong><div style="font-size:11px; color:var(--muted);">${esc(x.product_category)}</div></td>
+      <td>${esc(x.owner_name)}<div style="font-size:11px; color:var(--muted);">${esc(x.owner_email || "")}</div></td>
+      <td><span class="pill ${esc(x.overall_status)}">${esc(x.overall_status)}</span></td>
+      <td style="white-space:nowrap;">
+        <span class="pill pass">${c.COMPLIANT||0}</span>
+        <span class="pill fail">${c.NON_COMPLIANT||0}</span>
+        <span class="pill warn">${c.NEEDS_REVIEW||0}</span>
+      </td>
+      <td style="font-size:12px; color:var(--muted);">${fmtDate(x.created_at)}</td>
+      <td style="white-space:nowrap;">
+        <a class="btn-outline btn-sm" style="display:inline-block; padding:5px 9px; border:1px solid var(--border); border-radius:8px;" href="${esc(x.report_pdf_url)}" target="_blank">PDF</a>
+        <button class="btn-danger btn-sm" onclick="deleteInspection(${x.inspection_id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+async function deleteInspection(id) {
+  if (!confirm(`Delete inspection #${id}? This cannot be undone.`)) return;
+  try {
+    await api(`/api/v1/admin/inspections/${id}`, { method: "DELETE" });
+    await loadInspections();
+  } catch (e) { alert(e.message); }
+}
+
+document.getElementById("inspSearch").addEventListener("input", debounce(loadInspections, 220));
+document.getElementById("inspStatusFilter").addEventListener("change", loadInspections);
+
+async function loadDocuments() {
+  const docs = await api("/api/v1/admin/documents");
+  document.getElementById("docsGrid").innerHTML = docs.map((d) => {
+    const c = d.counts || {};
+    const pct = c.verified ? Math.round((c.covered / c.verified) * 100) : 0;
+    return `<div class="card" style="margin:0;">
+      <h3>${esc(d.title)}</h3>
+      <div style="font-size:12px; color:var(--muted); margin:4px 0 12px;">
+        ID #${d.document_id} · SHA-256: <code>${esc((d.document_sha256||"").slice(0,14))}…</code>
+      </div>
+      <div class="bar-row"><div class="bar-lbl"><span>Coverage</span><strong>${c.covered}/${c.verified} (${pct}%)</strong></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--teal);"></div></div></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; font-size:12px;">
+        <span class="tag">Total: ${c.total}</span>
+        <span class="tag">Non-actionable: ${c.non_actionable}</span>
+        <span class="tag">Uncovered: ${c.uncovered}</span>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:12px; font-size:12px; font-weight:600;">
+        <a href="${esc(d.smart_open_url)}" target="_blank">Smart Open</a>
+        ${d.official_url ? `<a href="${esc(d.official_url)}" target="_blank">Official Govt</a>` : ""}
+        ${d.mirror_url ? `<a href="${esc(d.mirror_url)}" target="_blank">Drive Backup</a>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function loadAudit() {
+  const q = encodeURIComponent(document.getElementById("auditSearch").value.trim());
+  const d = await api(`/api/v1/admin/audit-logs?q=${q}`);
+  const rows = d.items || [];
+  document.getElementById("auditBody").innerHTML = rows.length
+    ? rows.map((r) => `<tr>
+        <td style="font-size:12px; color:var(--muted); white-space:nowrap;">${fmtDate(r.created_at)}</td>
+        <td><strong>${esc(r.actor)}</strong></td>
+        <td><code>${esc(r.action)}</code></td>
+        <td>${esc(r.entity_type||"—")} ${esc(r.entity_id||"")}</td>
+        <td style="font-size:11px; color:var(--muted); max-width:300px; word-break:break-word;"><code>${esc(JSON.stringify(r.details||{}))}</code></td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No audit logs yet.</td></tr>`;
+}
+document.getElementById("auditSearch").addEventListener("input", debounce(loadAudit, 220));
+
+function downloadCsv(name, rows) {
+  if (!rows.length) return;
+  const cols = Object.keys(rows[0]);
+  const lines = [cols.join(","), ...rows.map((r) => cols.map((k) => `"${String(r[k]??"").replace(/"/g,'""')}"`).join(","))];
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+}
+document.getElementById("exportUsersBtn").addEventListener("click", () =>
+  downloadCsv("labelcompliance_users.csv", cachedUsers.map((u) => ({
+    user_id: u.user_id, name: u.name, email: u.email, role: u.role,
+    auth: u.auth_provider, active: u.is_active, diet: u.dietary_preference||"",
+    allergens: (u.allergens||[]).join(";"), scans: u.scan_count, created_at: u.created_at||""
+  })))
+);
+document.getElementById("exportInspBtn").addEventListener("click", () =>
+  downloadCsv("labelcompliance_inspections.csv", cachedInspections.map((x) => ({
+    id: x.inspection_id, product: x.product_name, category: x.product_category,
+    status: x.overall_status, owner: x.owner_email||x.owner_name, created_at: x.created_at||""
+  })))
+);
+
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// Auto-resume session if token exists
+(async () => {
+  if (!getToken()) return showLogin();
+  try {
+    const me = await api("/api/v1/auth/me");
+    if (me.role !== "admin") throw new Error("Not admin");
+    showApp(me);
+  } catch (_) {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

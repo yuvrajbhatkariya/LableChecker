@@ -6,6 +6,7 @@ import json
 import logging
 import mimetypes
 from pathlib import Path
+import random
 import time
 from typing import Any
 
@@ -16,8 +17,19 @@ from app.config import settings
 from app.prompts.vision import VISION_EXTRACTION_PROMPT
 from app.rules.schemas import LabelFacts, VegStatus
 from app.vision.quality import check_image_quality
+import re
 
 logger = logging.getLogger(__name__)
+
+_MAX_IMAGE_BYTES = 15 * 1024 * 1024  # 15 MB per view
+_MAX_RETRIES_CAP = 5
+_FALLBACK_MODEL = "gemini-2.5-flash"
+_ALLOWED_MIME_TYPES = {
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+}
 
 _VIEW_PRIORITY: dict[str, int] = {
     "front": 1,
@@ -36,6 +48,13 @@ _SINGLE_INGREDIENT_GUIDANCE = (
     "water, honey, sugar, salt, single-seed edible oil, whole grains/spices) AND no multi-item "
     "ingredients list is printed on the label. Otherwise set `is_single_ingredient` to `false`.\n"
     "- Extract `generic_name` (e.g., 'Homogenised Toned Milk') separately from brand `product_name` when both appear."
+)
+
+_NET_QTY_RE = re.compile(
+    r"^\s*(?:net\s*(?:wt\.?|weight|qty\.?|quantity|vol\.?|volume)\s*[:\-]?\s*)?"
+    r"([0-9]+(?:\.[0-9]+)?)\s*"
+    r"(kg|kgs|g|gm|gms|gram|grams|mg|ml|millilitre|millilitres|milliliter|milliliters|l|litre|litres|liter|liters|n|u|units?|nos?\.?)\b(.*)$",
+    re.IGNORECASE,
 )
 
 @dataclass(slots=True)
@@ -66,19 +85,82 @@ def _guess_mime(path: str | Path | None, default: str = "image/jpeg") -> str:
     return mime or default
 
 
+def _normalize_mime_type(mime_type: str) -> str:
+    normalized = (mime_type or "").strip().lower()
+    if normalized == "image/jpg":
+        normalized = "image/jpeg"
+    if normalized not in _ALLOWED_MIME_TYPES:
+        raise ValueError(
+            f"Unsupported image mime_type '{mime_type}'. Allowed: {sorted(_ALLOWED_MIME_TYPES)}"
+        )
+    return normalized
+
+
+def _validate_inputs(
+    image_bytes: bytes,
+    *,
+    mime_type: str,
+    view_name: str,
+    max_retries: int,
+    timeout_s: float,
+) -> str:
+    if not isinstance(image_bytes, (bytes, bytearray)) or len(image_bytes) == 0:
+        raise ValueError("image_bytes must be non-empty bytes.")
+    if len(image_bytes) > _MAX_IMAGE_BYTES:
+        raise ValueError(
+            f"image_bytes size ({len(image_bytes)} bytes) exceeds maximum ({_MAX_IMAGE_BYTES} bytes)."
+        )
+    if not isinstance(view_name, str) or not view_name.strip():
+        raise ValueError("view_name must be a non-empty string.")
+    if isinstance(max_retries, bool) or not isinstance(max_retries, int) or max_retries < 1:
+        raise ValueError("max_retries must be an integer >= 1.")
+    if max_retries > _MAX_RETRIES_CAP:
+        raise ValueError(f"max_retries ({max_retries}) exceeds cap ({_MAX_RETRIES_CAP}).")
+    if (
+        isinstance(timeout_s, bool)
+        or not isinstance(timeout_s, (int, float))
+        or float(timeout_s) <= 0.0
+    ):
+        raise ValueError("timeout_s must be a positive number.")
+    return _normalize_mime_type(mime_type)
+
+
 def _parse_json_response(raw_text: str) -> dict[str, Any]:
     text = (raw_text or "").strip()
+    if not text:
+        raise ValueError("Vision model returned an empty response.")
     if text.startswith("```"):
         lines = text.splitlines()
-        if lines and lines[0].startswith("```"):
+        if lines and lines[0].strip().startswith("```"):
             lines = lines[1:]
         if lines and lines[-1].strip() == "```":
             lines = lines[:-1]
         text = "\n".join(lines).strip()
+    if not text:
+        raise ValueError("Vision model returned empty content inside code fence.")
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError("Vision model did not return a JSON object.")
     return data
+
+
+def _is_transient_capacity_error(exc: Exception) -> bool:
+    msg = str(exc)
+    return any(token in msg for token in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED"))
+
+
+def _is_input_or_model_bad_request(exc: Exception) -> bool:
+    msg = str(exc)
+    return any(token in msg for token in ("400", "INVALID_ARGUMENT"))
+
+
+def _build_models_sequence(primary_model: str) -> list[str]:
+    ordered: list[str] = []
+    for candidate in (primary_model, _FALLBACK_MODEL):
+        cleaned = (candidate or "").strip()
+        if cleaned and cleaned not in ordered:
+            ordered.append(cleaned)
+    return ordered
 
 
 def extract_single_view_with_gemini(
@@ -88,46 +170,106 @@ def extract_single_view_with_gemini(
     view_name: str = "front",
     model: str | None = None,
     max_retries: int = 3,
+    timeout_s: float = 30.0,
 ) -> dict[str, Any]:
     """Call Gemini Vision on one image view and return parsed JSON facts."""
-    if not settings.gemini_api_key:
+    normalized_mime = _validate_inputs(
+        image_bytes,
+        mime_type=mime_type,
+        view_name=view_name,
+        max_retries=max_retries,
+        timeout_s=timeout_s,
+    )
+
+    api_key = getattr(settings, "gemini_api_key", None)
+    if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not set.")
 
-    client = genai.Client(api_key=settings.gemini_api_key)
-    target_model = model or getattr(settings, "gemini_model", "gemini-2.5-flash")
+    primary_model = model or getattr(settings, "gemini_model", _FALLBACK_MODEL)
+    models_to_try = _build_models_sequence(primary_model)
+    timeout_ms = int(float(timeout_s) * 1000)
+
+    client = genai.Client(api_key=api_key)
+    prompt = f"Package view: {view_name.strip()}\n\n{VISION_EXTRACTION_PROMPT}{_SINGLE_INGREDIENT_GUIDANCE}"
+    image_part = types.Part.from_bytes(data=bytes(image_bytes), mime_type=normalized_mime)
 
     last_err: Exception | None = None
-    for attempt in range(1, max_retries + 1):
-        try:
-            response = client.models.generate_content(
-                model=target_model,
-                contents=[
-                    types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-                    f"Package view: {view_name}\n\n{VISION_EXTRACTION_PROMPT}{_SINGLE_INGREDIENT_GUIDANCE}",
-                ],
-                config=types.GenerateContentConfig(
+    for model_idx, current_model in enumerate(models_to_try):
+        for attempt in range(1, max_retries + 1):
+            try:
+                config = types.GenerateContentConfig(
                     temperature=0.0,
                     response_mime_type="application/json",
-                ),
-            )
-            return _parse_json_response(response.text or "{}")
-        except Exception as exc:  # noqa: BLE001
-            last_err = exc
-            if "503" in str(exc) or "UNAVAILABLE" in str(exc) or "429" in str(exc):
-                sleep_s = 1.5 * attempt
-                logger.warning(
-                    "Transient Gemini error on view '%s' (attempt %d/%d): %s. Retrying in %.1fs",
-                    view_name,
-                    attempt,
-                    max_retries,
-                    exc,
-                    sleep_s,
+                    http_options=types.HttpOptions(timeout=timeout_ms),
                 )
-                time.sleep(sleep_s)
-                continue
-            raise
+                response = client.models.generate_content(
+                    model=current_model,
+                    contents=[image_part, prompt],
+                    config=config,
+                )
+                return _parse_json_response(response.text or "")
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                if _is_transient_capacity_error(exc):
+                    if attempt < max_retries:
+                        jitter = random.uniform(0.8, 1.2)
+                        sleep_s = 1.5 * attempt * jitter
+                        logger.warning(
+                            "Transient Gemini error on view '%s' with model '%s' (attempt %d/%d): %s. Retrying in %.2fs",
+                            view_name,
+                            current_model,
+                            attempt,
+                            max_retries,
+                            exc,
+                            sleep_s,
+                        )
+                        time.sleep(sleep_s)
+                        continue
+                    logger.warning(
+                        "Exhausted retries on model '%s' for view '%s': %s",
+                        current_model,
+                        view_name,
+                        exc,
+                    )
+                    break
 
-    raise RuntimeError(f"Gemini vision extraction failed for view '{view_name}': {last_err}")
+                if _is_input_or_model_bad_request(exc):
+                    logger.warning(
+                        "Model '%s' rejected request for view '%s' (%s); trying next model if available.",
+                        current_model,
+                        view_name,
+                        exc,
+                    )
+                    break
+
+                if isinstance(exc, (json.JSONDecodeError, ValueError)):
+                    logger.warning(
+                        "Malformed/empty JSON from model '%s' on view '%s' (attempt %d/%d): %s",
+                        current_model,
+                        view_name,
+                        attempt,
+                        max_retries,
+                        exc,
+                    )
+                    if attempt < max_retries:
+                        sleep_s = 1.5 * attempt
+                        time.sleep(sleep_s)
+                        continue
+                    break
+
+                raise
+
+        if model_idx + 1 < len(models_to_try):
+            logger.info(
+                "Falling back from '%s' to '%s' for view '%s'.",
+                current_model,
+                models_to_try[model_idx + 1],
+                view_name,
+            )
+
+    raise RuntimeError(
+        f"Gemini vision extraction failed for view '{view_name}' across models {models_to_try}: {last_err}"
+    )
 
 
 def _clean_str(val: Any) -> str | None:
@@ -135,7 +277,84 @@ def _clean_str(val: Any) -> str | None:
         return None
     s = str(val).strip()
     return s if s else None
+def normalize_net_quantity(raw: Any) -> dict[str, Any] | None:
+    """Normalize dict/str/num net_quantity into {value, unit, unit_kind, base_g_or_ml, raw_text}."""
+    if raw is None:
+        return None
 
+    value_num: float | None = None
+    unit_raw: str | None = None
+    raw_text: str | None = None
+
+    if isinstance(raw, dict):
+        raw_text = _clean_str(raw.get("raw_text"))
+        unit_raw = _clean_str(raw.get("unit"))
+        val_candidate = raw.get("value")
+        if val_candidate is not None and not isinstance(val_candidate, bool):
+            try:
+                value_num = float(str(val_candidate).strip().replace(",", ""))
+            except ValueError:
+                value_num = None
+        if value_num is None and raw_text:
+            return normalize_net_quantity(raw_text)
+    elif isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        value_num = float(raw)
+        raw_text = str(raw)
+    elif isinstance(raw, str):
+        cleaned = raw.strip()
+        if not cleaned:
+            return None
+        raw_text = cleaned
+        match = _NET_QTY_RE.match(cleaned)
+        if match:
+            value_num = float(match.group(1))
+            unit_raw = match.group(2).strip()
+    else:
+        return None
+
+    if value_num is None or value_num <= 0 or not unit_raw:
+        return None
+
+    u_low = unit_raw.lower().rstrip(".")
+    if u_low in {"g", "gm", "gms", "gram", "grams"}:
+        unit_norm = "g"
+        unit_kind = "weight"
+        base_val: float | None = value_num
+    elif u_low in {"kg", "kgs", "kilogram", "kilograms"}:
+        unit_norm = "kg"
+        unit_kind = "weight"
+        base_val = value_num * 1000.0
+    elif u_low in {"mg", "milligram", "milligrams"}:
+        unit_norm = "mg"
+        unit_kind = "weight"
+        base_val = value_num / 1000.0
+    elif u_low in {"ml", "millilitre", "millilitres", "milliliter", "milliliters"}:
+        unit_norm = "ml"
+        unit_kind = "volume"
+        base_val = value_num
+    elif u_low in {"l", "litre", "litres", "liter", "liters"}:
+        unit_norm = "l"
+        unit_kind = "volume"
+        base_val = value_num * 1000.0
+    elif u_low in {"n", "no", "nos"}:
+        unit_norm = "N"
+        unit_kind = "count"
+        base_val = None
+    elif u_low in {"u", "unit", "units"}:
+        unit_norm = "U"
+        unit_kind = "count"
+        base_val = None
+    else:
+        return None
+
+    val_out: int | float = int(value_num) if value_num.is_integer() else value_num
+    return {
+        "value": val_out,
+        "unit": unit_norm,
+        "unit_kind": unit_kind,
+        "base_g_or_ml": base_val,
+        "raw_text": raw_text or f"{val_out} {unit_norm}",
+    }
 
 def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
     """Deterministically merge extracted facts across multiple package views."""
@@ -239,14 +458,10 @@ def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
             elif merged["veg_status"] is None:
                 merged["veg_status"] = "unknown"
 
-        if merged["net_quantity"] is None and isinstance(f.get("net_quantity"), dict):
-            nq = f["net_quantity"]
-            if nq.get("value") is not None and _clean_str(nq.get("unit")):
-                merged["net_quantity"] = {
-                    "value": nq["value"],
-                    "unit": _clean_str(nq["unit"]),
-                    "raw_text": _clean_str(nq.get("raw_text")) or f"{nq['value']} {nq['unit']}",
-                }
+        if merged["net_quantity"] is None and f.get("net_quantity") is not None:
+            parsed_nq = normalize_net_quantity(f.get("net_quantity"))
+            if parsed_nq is not None:
+                merged["net_quantity"] = parsed_nq
 
         if f.get("pack_type") in {"retail", "multi_pack", "wholesale"}:
             merged["pack_type"] = f["pack_type"]
@@ -283,8 +498,9 @@ def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
             if s and s.lower() not in seen_claims:
                 seen_claims.add(s.lower())
                 merged["claims_made"].append(s)
+
     if len(merged["ingredients"]) >= 2:
-            merged["is_single_ingredient"] = False
+        merged["is_single_ingredient"] = False
 
     # Mirror normalized rule-engine keys so all obligations read consistent fields
     merged["food_name"] = merged["product_name"] or merged["generic_name"]
@@ -304,10 +520,10 @@ def merge_view_extractions(views: list[ViewExtraction]) -> dict[str, Any]:
 def dict_to_label_facts(merged: dict[str, Any]) -> LabelFacts:
     """Convert merged extraction dict into a typed LabelFacts object."""
     veg_str = merged.get("veg_status")
-    veg_enum: VegStatus | None = getattr(VegStatus, "UNKNOWN", None)
+    veg_enum: VegStatus = VegStatus.NONE
     if veg_str == "veg":
         veg_enum = VegStatus.VEG
-    elif veg_str == "non-veg":
+    elif veg_str in {"non-veg", "non_veg"}:
         veg_enum = VegStatus.NON_VEG
 
     return LabelFacts(

@@ -1,17 +1,25 @@
 """FastAPI application entrypoint for LabelCompliance."""
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from pathlib import Path
 
+from fastapi import FastAPI
+from fastapi.responses import FileResponse, HTMLResponse
+
+from app.api.v1.admin import router as admin_router
+from app.api.v1.auth import router as auth_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.inspections import router as inspections_router
 from app.api.v1.profile import router as profile_router
 
 app = FastAPI(title="Food Label Verifier", version="0.1.0")
+app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(inspections_router)
 app.include_router(documents_router)
 app.include_router(profile_router)
+
+_ADMIN_HTML_PATH = Path(__file__).resolve().parent / "admin" / "dashboard.html"
 
 _UI_HTML = r"""<!doctype html>
 <html lang="en">
@@ -414,6 +422,12 @@ initOptionsAndCoverage();
 async def index() -> str:
     """Serve local demonstration UI for inspections, editable health profile, citations, and PDF report."""
     return _UI_HTML
+
+
+@app.get("/admin", response_class=HTMLResponse, include_in_schema=False)
+async def admin_console() -> FileResponse:
+    """Serve the structured LabelCompliance Web Admin Console."""
+    return FileResponse(_ADMIN_HTML_PATH, media_type="text/html")
 
 
 @app.get("/health")

@@ -53,13 +53,20 @@ RE_CHAPTER = re.compile(
 RE_SCHEDULE_ORD = re.compile(
     r"^(?:THE\s+)?(" + "|".join(ORDINALS) + r")\s+SCHEDULE\b[\s.\-–—:]*(.*)$"
 )
+# Case-sensitive so wrapped body lines like "Schedule III." do not trigger a new schedule.
 RE_SCHEDULE = re.compile(
-    r"^(?:SCHEDULE|अनुसूची)\s*[-–—]?\s*([IVXLCDM]+|\d+)\b"
-    r"(?:\s*[-–—:.)]\s*(.*)|\s+(.*))?$",
-    re.IGNORECASE,
+    r"^(?:SCHEDULE|अनुसूची)\s*[-–—]?\s*([IVXLCDM]+(?:[-]?[A-Z])?|\d+[A-Z]?)\b"
+    r"(?:\s*[-–—:.)]\s*(.*)|\s+(.*))?$"
 )
 RE_TABLE_MARKER = re.compile(r"^\[\[TABLE:(\d+):(\d+)\]\]$")
-RE_RULE = re.compile(r"^(\d{1,3}[A-Z]?)\.(?:\s+(.*))?$", re.IGNORECASE)
+RE_RULE = re.compile(
+    r"^(\d{1,3}[A-Z]?)\.(?:(?:\s+|(?=(?-i:[A-Z][a-z])))(.*))?$",
+    re.IGNORECASE,
+)
+# FSSAI Compendiums prefix amended headings/clauses with superscript markers like "3[SCHEDULE – I" or "3[(3)".
+RE_AMEND_STRUCT = re.compile(
+    r"^\d{1,2}\[\s*(?=(?:SCHEDULE|अनुसूची|CHAPTER|अध्याय|\(\d{1,3}[A-Z]?\)|\([a-z]{1,2}\)|\([ivxlcdm]{1,6}\)|\d{1,3}[A-Z]?\.(?:\s|[A-Z][a-z])))"
+)
 RE_SCHED_PART = re.compile(r"^(\d{1,2})\.(?:\s+([A-Z].*))?$")
 RE_SCHED_SECTION = re.compile(r"^(\d{1,2}\.\d{1,2})\s+([A-Z].*)$")
 RE_SUBRULE = re.compile(r"^\((\d{1,3}[A-Z]?)\)\s*(.*)$", re.IGNORECASE)
@@ -254,6 +261,8 @@ def _page_attr(page: Any, name: str, default: Any = None) -> Any:
 def _is_lettered_list_table(table: Mapping[str, Any]) -> bool:
     """Reject 2-column headerless lettered lists like '(C) Erythritol | 0kcal/g'."""
     rows = table.get("rows") or []
+    if len(rows) == 2 and rows[1] and (rows[1][0] or "").strip() == "=":
+        return True
     if len(rows) < 2:
         return False
     col_counts = {len(r) for r in rows}
@@ -359,7 +368,7 @@ def _starts_inside_ruled_table(block: Any, tables: Iterable[Mapping[str, Any]]) 
             tx0, ty0, tx1, ty1 = (float(value) for value in table_bbox)
         except (TypeError, ValueError):
             continue
-        if not (ty0 - 1.5 <= bbox[1] <= ty1 + 1.5):
+        if not (ty0 - 1.5 <= bbox[1] < ty1 - 1.0):
             continue
         overlap_width = max(0.0, min(bbox[2], tx1) - max(bbox[0], tx0))
         if overlap_width / block_width >= 0.60:
@@ -513,7 +522,8 @@ def _extract_clean_lines(
         for line in merged_lines:
             if not line or RE_PAGE_NUMBER.fullmatch(line):
                 continue
-            if _normalize_line(line) in noise and _is_top_or_bottom(block):
+            if (
+                _normalize_line(line) in noise and _is_top_or_bottom(block) and not RE_LEGAL_MARKER.match(line) and not RE_PROTECTED_TEXT.match(line)):
                 continue
             if sig := RE_SIGNATORY.match(line):
                 signature_meta["signatory"] = sig.group(1).strip()
@@ -523,7 +533,9 @@ def _extract_clean_lines(
                 continue
             if RE_TABLE_FOOTNOTE.match(line):
                 continue
+            line = RE_AMEND_STRUCT.sub("", line)
             for segment in _expand_inline_markers(line):
+                segment = RE_AMEND_STRUCT.sub("", segment)
                 cleaned.append((segment, page, y0, x0))
     return cleaned, signature_meta
 
@@ -768,7 +780,7 @@ def parse(
                 _introduces_list(current.text)
                 or new_rank > current_rank
                 or (same_style is None and number_norm == "i")
-            ):  # <-- UPDATED HERE
+            ):
                 parent = current
                 level = current.level + 1
             elif same_style is not None:
@@ -1021,6 +1033,12 @@ def flatten(root: Node, *, include_preamble: bool = False) -> list[dict[str, Any
             walk(child)
 
     walk(root)
+    seen = {}
+    for r in result:
+        k = (str(r["cite"]), int(r["page_start"]))
+        seen[k] = seen.get(k, 0) + 1
+        if seen[k] > 1:
+            r["cite"] = f"{r['cite']} [dup {seen[k]}]"
     return result
 
 
@@ -1147,8 +1165,14 @@ def link_multipage_tables(pages: Iterable[Any]) -> list[dict[str, Any]]:
                         and prev_last_sl is not None
                         and first_sl == prev_last_sl + 1
                     )
+                    header_only_prev = (
+                        prev_header is not None
+                        and prev_last_sl is None
+                        and first_sl == 1
+                        and not _row_is_header(rows[0])
+                    )
 
-                    if repeated_header or mid_row_split or sequential_sl:
+                    if repeated_header or mid_row_split or sequential_sl or header_only_prev:
                         data_rows = rows[1:] if repeated_header else rows
                         if data_rows and data_rows[0][0] is None and prev["rows"]:
                             cont = data_rows[0]
