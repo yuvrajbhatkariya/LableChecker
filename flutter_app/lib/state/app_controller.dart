@@ -151,9 +151,14 @@ class AppNotifier extends ChangeNotifier {
     final savedMock = await _cache.loadMockApi();
     final savedBaseUrl = await _cache.loadApiBaseUrl();
 
-    if (savedBaseUrl != null && savedBaseUrl.trim().isNotEmpty) {
-      _apiClient.updateBaseUrl(savedBaseUrl);
-    }
+    final isAdmin = cachedAccount?.role == 'admin';
+    final effectiveBaseUrl =
+        (isAdmin && savedBaseUrl != null && savedBaseUrl.trim().isNotEmpty)
+            ? savedBaseUrl.trim().replaceAll(RegExp(r'/+$'), '')
+            : AppConfig.defaultApiBaseUrl;
+    final effectiveMock = isAdmin ? (savedMock ?? false) : false;
+
+    _apiClient.updateBaseUrl(effectiveBaseUrl);
 
     _state = _state.copyWith(
       inspectionsById: cachedInspections,
@@ -162,8 +167,8 @@ class AppNotifier extends ChangeNotifier {
       isAuthenticated: cachedAccount != null && !cachedAccount.isGuest,
       authorityReports: cachedReports,
       themeMode: _parseThemeMode(savedTheme),
-      useMockApi: savedMock ?? _state.useMockApi,
-      apiBaseUrl: savedBaseUrl ?? _state.apiBaseUrl,
+      useMockApi: effectiveMock,
+      apiBaseUrl: effectiveBaseUrl,
       userId: userId,
       hydrated: true,
     );
@@ -171,10 +176,17 @@ class AppNotifier extends ChangeNotifier {
   }
 
   void setAccount(UserAccount? account, {bool authenticated = false}) {
+    final isAdmin = account?.role == 'admin';
+    if (!isAdmin) {
+      // Non-admin / guest / signed-out sessions always use live Render URL.
+      _apiClient.updateBaseUrl(AppConfig.defaultApiBaseUrl);
+    }
     _state = _state.copyWith(
       userAccount: account,
       clearAccount: account == null,
       isAuthenticated: account == null ? false : authenticated,
+      apiBaseUrl: isAdmin ? _state.apiBaseUrl : AppConfig.defaultApiBaseUrl,
+      useMockApi: isAdmin ? _state.useMockApi : false,
     );
     unawaited(_cache.saveAccount(account));
     notifyListeners();

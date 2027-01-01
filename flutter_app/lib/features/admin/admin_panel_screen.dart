@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/status_style.dart';
 import '../../core/utils/errors.dart';
 import '../../state/providers.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 
 /// Native in-app Admin Panel backed by `/api/v1/admin/*` (requires role=='admin').
@@ -21,7 +23,7 @@ class AdminPanelScreen extends ConsumerStatefulWidget {
 
 class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 4, vsync: this);
+  late final TabController _tabs = TabController(length: 5, vsync: this);
 
   bool _loading = true;
   String? _error;
@@ -31,10 +33,17 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen>
   List<Map<String, dynamic>> _inspections = const [];
   List<Map<String, dynamic>> _auditLogs = const [];
   final TextEditingController _userSearchCtrl = TextEditingController();
+  late final TextEditingController _serverUrlCtrl;
+  bool _testingConnection = false;
+  String? _connectionStatus;
+  bool? _connectionOk;
 
   @override
   void initState() {
     super.initState();
+    _serverUrlCtrl = TextEditingController(
+      text: ref.read(appControllerProvider).state.apiBaseUrl,
+    );
     unawaited(_loadAll());
   }
 
@@ -42,6 +51,7 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen>
   void dispose() {
     _tabs.dispose();
     _userSearchCtrl.dispose();
+    _serverUrlCtrl.dispose();
     super.dispose();
   }
 
@@ -241,6 +251,8 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen>
         ],
         bottom: TabBar(
           controller: _tabs,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           labelColor: colors.isDark ? Colors.white : BrandColors.navy,
           indicatorColor: BrandColors.teal,
           tabs: const [
@@ -248,49 +260,299 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen>
             Tab(text: 'Users'),
             Tab(text: 'Scans'),
             Tab(text: 'Logs'),
+            Tab(text: 'Server'),
           ],
         ),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: AppCard(
+      body: TabBarView(
+        controller: _tabs,
+        children: [
+          _wrapDataTab(colors, _buildOverview(colors)),
+          _wrapDataTab(colors, _buildUsers(colors)),
+          _wrapDataTab(colors, _buildInspections(colors)),
+          _wrapDataTab(colors, _buildLogs(colors)),
+          _buildServerSettings(colors),
+        ],
+      ),
+    );
+  }
+
+  Widget _wrapDataTab(AppSemanticColors colors, Widget child) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: AppCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.admin_panel_settings_outlined,
+                  size: 40,
+                  color: colors.status.dangerText,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    FilledButton(
+                      onPressed: _loadAll,
+                      child: const Text('Retry'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => _tabs.animateTo(4),
+                      child: const Text('Server Settings'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return child;
+  }
+
+  Widget _buildServerSettings(AppSemanticColors colors) {
+    final notifier = ref.watch(appControllerProvider);
+    final state = notifier.state;
+
+    void applyPreset(String url) {
+      _serverUrlCtrl.text = url;
+      notifier.setApiBaseUrl(url);
+      setState(() {
+        _connectionStatus = null;
+        _connectionOk = null;
+      });
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      children: [
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Active Backend Server',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Admin-only override. Regular users and guests always use ${AppConfig.defaultApiBaseUrl}.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: _serverUrlCtrl,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'Server Base URL',
+                  hintText: AppConfig.defaultApiBaseUrl,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.cloud_done_outlined, size: 16),
+                    label: const Text('Render Live'),
+                    onPressed: () => applyPreset(AppConfig.defaultApiBaseUrl),
+                  ),
+                  ActionChip(
+                    label: const Text('Emulator'),
+                    onPressed: () => applyPreset(AppConfig.localEmulatorUrl),
+                  ),
+                  ActionChip(
+                    label: const Text('USB Phone'),
+                    onPressed: () => applyPreset(AppConfig.localUsbUrl),
+                  ),
+                  ActionChip(
+                    label: const Text('Wi-Fi LAN'),
+                    onPressed: () => applyPreset('http://192.168.43.158:8000'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: 'Save Server URL',
+                icon: Icons.save_outlined,
+                compact: true,
+                fullWidth: true,
+                onPressed: () {
+                  notifier.setApiBaseUrl(_serverUrlCtrl.text);
+                  setState(() {
+                    _connectionStatus = null;
+                    _connectionOk = null;
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Server URL saved: ${notifier.state.apiBaseUrl}',
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: 'Test Server Connection',
+                icon: Icons.wifi_tethering_rounded,
+                variant: AppButtonVariant.outline,
+                compact: true,
+                fullWidth: true,
+                loading: _testingConnection,
+                onPressed: () async {
+                  notifier.setApiBaseUrl(_serverUrlCtrl.text);
+                  setState(() {
+                    _testingConnection = true;
+                    _connectionStatus = null;
+                    _connectionOk = null;
+                  });
+                  try {
+                    final ok = await ref.read(apiClientProvider).checkHealth();
+                    if (!mounted) return;
+                    setState(() {
+                      _connectionOk = ok;
+                      _connectionStatus = ok
+                          ? 'Connected to ${notifier.state.apiBaseUrl}'
+                          : 'Server responded with an unexpected status.';
+                    });
+                  } catch (err) {
+                    if (!mounted) return;
+                    setState(() {
+                      _connectionOk = false;
+                      _connectionStatus = normalizeApiError(err).message;
+                    });
+                  } finally {
+                    if (mounted) setState(() => _testingConnection = false);
+                  }
+                },
+              ),
+              if (_connectionStatus != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: (_connectionOk ?? false)
+                        ? colors.status.successBg
+                        : colors.status.dangerBg,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: (_connectionOk ?? false)
+                          ? colors.status.successBorder
+                          : colors.status.dangerBorder,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        (_connectionOk ?? false)
+                            ? Icons.check_circle_rounded
+                            : Icons.error_outline_rounded,
+                        size: 16,
+                        color: (_connectionOk ?? false)
+                            ? colors.status.successText
+                            : colors.status.dangerText,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          _connectionStatus!,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: (_connectionOk ?? false)
+                                ? colors.status.successText
+                                : colors.status.dangerText,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: 'Open Web Admin Console',
+                icon: Icons.open_in_browser_rounded,
+                variant: AppButtonVariant.accent,
+                compact: true,
+                fullWidth: true,
+                onPressed: _openWebConsole,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Demo Mock API Mode',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(
+                          'Admin QA only: preview UI using offline mock payloads.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: state.useMockApi,
+                    onChanged: notifier.setUseMockApi,
+                  ),
+                ],
+              ),
+              if (state.useMockApi) ...[
+                Divider(height: AppSpacing.lg, color: colors.border),
+                Row(
+                  children: [
+                    Expanded(
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.admin_panel_settings_outlined,
-                            size: 40,
-                            color: colors.status.dangerText,
-                          ),
-                          const SizedBox(height: 10),
                           Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium,
+                            'Simulate Targeted Retake',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: _loadAll,
-                            child: const Text('Retry'),
+                          Text(
+                            'Next mock scan flags Nutrition photo for retake.',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
                       ),
                     ),
-                  ),
-                )
-              : TabBarView(
-                  controller: _tabs,
-                  children: [
-                    _buildOverview(colors),
-                    _buildUsers(colors),
-                    _buildInspections(colors),
-                    _buildLogs(colors),
+                    Switch(
+                      value: state.simulateQualityFailure,
+                      onChanged: notifier.setSimulateQualityFailure,
+                    ),
                   ],
                 ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
