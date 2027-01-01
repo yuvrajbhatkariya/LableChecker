@@ -1,106 +1,164 @@
-# Food Label Verifier (`LabelCompliance`)
+# LabelCompliance — Food Label Compliance Verifier
 
-A deterministic regulatory compliance verification engine and personalized consumer advisory platform for Indian packaged foods and commodities.
+A full-stack regulatory compliance verification engine, consumer advisory mobile app, and admin analytics platform for Indian packaged foods.
 
-It audits multi-view package photographs against Indian statutory law—including **FSSAI Regulations** (Labelling & Display, Packaging, Advertising & Claims, and specialty food rules) and the **Legal Metrology (Packaged Commodities) Rules, 2011**—producing verifiable clause-level findings, clickable government/mirror citations, personalized health & allergen advisories, and downloadable PDF audit reports.
+Photograph any packaged food product (**3–6 views**) with the **Flutter Android/iOS app** to get:
+1. A **deterministic statutory compliance verdict** audited against Indian food & packaging law (**FSSAI** & **Legal Metrology**), complete with clause-level citations, page numbers, SHA-256 provenance, and dual official/backup PDF links.
+2. A strictly **separate Personal Health & Allergy Fit advisory** tailored to your dietary preference, allergens, health conditions, and custom avoid-ingredients.
+3. A **downloadable, citation-linked PDF audit report** and guided authority complaint drafting (FSSAI FoSCoS, NCH 1915, Legal Metrology).
+
+---
+
+## Live App & Server Links
+
+| Resource | Link |
+| :--- | :--- |
+| **Download Android App (APK — Google Drive)** | [**Download `app-release.apk` (21.3 MB, `arm64`)**](https://drive.google.com/file/d/168SnL9wWl1vdz1H4IP5r1Y2kDxBePrCV/view?usp=sharing) |
+| **Live Backend API (Render HTTPS)** | https://lablechecker.onrender.com |
+| **Web Admin Console** | https://lablechecker.onrender.com/admin *(admin login required)* |
+| **Interactive API Docs (Swagger)** | https://lablechecker.onrender.com/docs |
+| **Quick Web Demo UI** | https://lablechecker.onrender.com/ |
+| **Database** | Neon Cloud PostgreSQL 18.7 + `pgvector 0.8.7` |
+
+### Install the Android APK on Your Phone
+1. Open the [**Google Drive APK link**](https://drive.google.com/file/d/168SnL9wWl1vdz1H4IP5r1Y2kDxBePrCV/view?usp=sharing) and download `app-release.apk`.
+2. Tap the file to install. If Android prompts **"Install unknown apps"**, tap **Settings → Allow from this source** *(if Play Protect shows an unknown developer notice, tap **More details → Install anyway**)*.
+3. Open **Label Compliance Scanner** and choose **Sign Up**, **Sign In**, **Continue with Google**, or **Continue as Guest**.
+   > *Note:* The app connects directly to **`https://lablechecker.onrender.com`** (no laptop or Docker needed). Because the server runs on Render's free tier, the very first request after 15 minutes of inactivity may take ~30–50 seconds to wake up.
 
 ---
 
 ## Core Design Principle
 
-**AI runs offline during ingestion and drafting; legal verdicts at runtime are 100% deterministic Python.**
+> **AI assists offline ingestion, vision fact extraction, and optional advisory nuance — statutory compliance verdicts at runtime are 100% deterministic Python.**
+>
+> **Zero compliance logic runs on the mobile client.** The Flutter app only captures/optimizes photos, renders backend verdicts, manages offline caching, and surfaces statutory citations.
 
-| Stage | Execution Mode | Uses AI? | Purpose & Safety Lock |
+| Stage | Execution | Uses AI? | Purpose & Safety Lock |
 | :--- | :--- | :--- | :--- |
-| **1. PDF Parsing & Table Extraction** | Offline | Optional (Vision OCR on scans) | Extracts structured legal hierarchy and stitched tables. Scanned pages are locked to `ocr_pending_review` until human verification. |
-| **2. Candidate Rule Drafting** | Offline | Yes (Gemini) | Converts raw clauses into structured rule candidates locked at `status='draft'` and `is_active=False`. |
-| **3. Human Promotion Gate** | Offline | No | Validates fields and evaluator schemas before promoting crisp rules to `status='verified'`, `is_active=True`. |
-| **4. Label Fact Extraction** | Online | Yes (Gemini Vision) | Reads multi-view package images into structured label facts (ingredients, MRP, net quantity, FSSAI license, nutrition table, claims). |
-| **5. Compliance Evaluation** | Online | **No (Pure Python)** | Deterministic evaluators (`presence`, `regex`, `enum_in`, `compare`, `table_lookup`, `forbidden_phrases`) guarantee reproducible verdicts and exact statutory citations. |
-| **6. Personal Health Advisory** | Online | Hybrid (Tier-1 Rules + Optional Tier-2 LLM) | Deterministic allergen, dietary, and custom-avoid alerts always execute first; optional Tier-2 Gemini adds nuanced guidance with automatic fallback. |
+| **1. PDF Parsing & Table Extraction** | Offline | Optional (Vision OCR) | Extracts structured legal hierarchy, clause numbers, page bounds, and stitched tables. Scanned pages stay locked until human review. |
+| **2. Candidate Rule Drafting** | Offline | Yes (Gemini) | Converts raw clauses into structured rules locked at `status='draft'`, `is_active=False`. |
+| **3. Human Promotion Gate** | Offline | No | Validates fields and evaluator schemas before promoting rules to `status='verified'`, `is_active=True`. |
+| **4. Multi-View Vision Pipeline** | Online | Yes (Gemini Vision) | Runs image quality checks (resolution, blur, glare), extracts structured facts across views, deduplicates & normalizes into `LabelFacts`. |
+| **5. Compliance Evaluation** | Online | **No (Pure Python)** | Deterministic evaluators (`presence`, `regex`, `enum_in`, `compare`, `table_lookup`, `forbidden_phrases`) produce reproducible verdicts and exact citations. |
+| **6. Personal Health Advisory** | Online | Hybrid (Tier-1 Rules + Optional Tier-2 LLM) | Deterministic allergen, dietary, and custom-avoid rules run first; optional Tier-2 Gemini adds nuance with automatic fallback. |
+| **7. Mobile App (`flutter_app`)** | Client | No | Displays Statutory Verdict and Personal Fit as **separate cards**, caches reports/PDFs offline, opens citations in-app. |
+
+---
+
+## System Architecture & Workflow
+
+![Food Label Compliance Verifier — System Architecture & Workflow](docs/images/architecture-workflow.jpg)
+
+```mermaid
+flowchart LR
+    subgraph Offline["I. Offline PDF Ingestion & Rule DB"]
+        PDF["Statutory PDFs<br/>FSSAI Labelling 2020<br/>Advertising & Claims 2018<br/>Packaging 2018<br/>Legal Metrology 2011"]
+        Parse["OCR & PDF Parser<br/>scripts/ingest_pdf.py"]
+        Load["Validate & Embed<br/>scripts/load_clauses.py"]
+        Draft["Draft & Human Review<br/>draft_obligations.py / review_drafts.py"]
+        PDF --> Parse --> Load --> Draft
+    end
+
+    subgraph DB["Neon Cloud PostgreSQL 18.7 + pgvector"]
+        Rel[("documents, clauses, obligations,<br/>users, user_health_profiles,<br/>inspections, findings, audit_logs")]
+        Vec[("768-dim Clause & Rule<br/>Vector Embeddings (705 vectors)")]
+    end
+
+    Load --> Rel
+    Load --> Vec
+    Draft --> Rel
+
+    subgraph Clients["Clients"]
+        Mobile["Flutter App (Android / iOS)<br/>Auth & Health Onboarding • 3–6 Photos<br/>Live HUD • Offline Cache • In-App Admin"]
+        WebAdmin["Web Admin Console (/admin)<br/>Analytics • User Profiles • Inspections • Audit"]
+    end
+
+    subgraph Runtime["II. Vision Pipeline & III. Dual Engine (FastAPI on Render)"]
+        QGate["Quality Gate<br/>Resolution, Blur & Glare"]
+        Vision["Gemini Vision Extractor<br/>Parallel Multi-View JSON"]
+        Merge["Deduplication & Merge<br/>14-digit FSSAI, net_quantity"]
+        Rules["Deterministic Rule Engine<br/>100% Python, zero hallucination"]
+        Adv["Hybrid Advisory<br/>Tier-1 Rules + Optional Tier-2 LLM"]
+        Report["Unified Report<br/>JSON + Dual Citations + PDF"]
+
+        QGate --> Vision --> Merge
+        Merge --> Rules --> Report
+        Merge --> Adv --> Report
+    end
+
+    Mobile -->|"HTTPS + Bearer / X-User-Id"| QGate
+    WebAdmin -->|"HTTPS + Admin Bearer"| Rel
+    Rel <--> Rules
+    Vec --> Rules
+    Rel <--> Adv
+    Report -->|"Verdict + Fit + PDF"| Mobile
+```
+
+---
+
+## Regulatory Coverage (Live Corpus)
+
+Verified live via `GET /api/v1/coverage` on Neon Cloud (**737 verified clauses**, **705 `pgvector` embeddings**, **32 active covered obligations**, **106 total obligations**):
+
+| Document ID | Statutory Regulation | Verified Clauses | Covered Obligations |
+| :---: | :--- | :---: | :---: |
+| **6** | FSSAI Packaging Regulations, 2018 | 64 | 1 |
+| **7** | FSSAI Labelling and Display Regulations, 2020 | 276 | 14 |
+| **8** | Legal Metrology (Packaged Commodities) Rules, 2011 | 274 | 9 |
+| **63** | FSSAI Advertising and Claims Regulations, 2018 (Compendium Version IV) | 123 | 8 |
+
+Every finding includes:
+- **Official Govt PDF link** (with `#page=N` jump where supported)
+- **Google Drive Mirror Backup** (SHA-256 verified copy)
+- **Smart Auto-Failover URL** (`/api/v1/documents/{doc_id}/open?page=N`)
 
 ---
 
 ## Key Features
 
-- **Citation-Aware Legal PDF Ingestion:** Parses Chapters, Regulations, Sub-regulations, Clauses, Provisos, Schedules (`I`, `IIA`, `V`), Compendium amendment markers (`3[SCHEDULE – I`, `3[(3)`), and cross-page stitched tables into PostgreSQL + `pgvector`.
-- **Compendium + Delta Regulatory Versioning:** Avoids duplicating 40–85 historical Gazette amendments by ingesting official consolidated FSSAI Compendiums as baselines, tracking newer updates via `supersedes_id`, and gating future-dated rules with `valid_from` / `valid_to` date windows.
-- **Two-Stage Rule Selection (`selector.py`):** Always evaluates baseline mandatory rules alongside `pgvector` semantic rule retrieval for domain-specific categories (`claims`, `dairy`, `vegan`, `fortification`, `infant_nutrition`), while blocking unverified OCR clauses and superseded rules.
-- **Dual-Link Verification & Smart Failover:** Every finding links to the exact page in the official government PDF, a SHA-256-matched Google Drive mirror, and an auto-failover redirect endpoint (`/api/v1/documents/{id}/open`).
-- **Editable Consumer Health Profile:** Supports dietary preferences, common allergens, health conditions, custom avoid lists, and free-text health notes per `X-User-Id`, with zero-Vision-cost advisory recomputation on saved scans.
-- **Downloadable PDF Audit Reports:** Pure-Python PDF report generator (`/api/v1/inspections/{id}/report.pdf`) with embedded clickable citation and backup links.
-- **Built-In Demo UI:** Self-contained web interface served directly at `/` for testing profile updates, package inspections, cached scan reloads, citation links, and PDF downloads.
+### Backend Server (`FastAPI` on Render + `Neon PostgreSQL 18.7 / pgvector`)
+- **Citation-Aware Legal PDF Ingestion** (`app/ingestion/`): Parses Chapters, Regulations, Schedules, amendment markers, symbols, and cross-page stitched tables.
+- **Multi-View Vision Pipeline** (`app/vision/`): Image quality checks + parallel Gemini Vision extraction + normalized `LabelFacts` merging.
+- **Deterministic Compliance Engine** (`app/rules/`): Blocks unverified OCR clauses, superseded rules, and out-of-window `valid_from`/`valid_to` dates; pairs baseline rules with `pgvector` semantic retrieval.
+- **Editable Health Profile & Zero-Vision Recompute** (`app/advisory/`, `app/api/v1/profile.py`): Re-run personal health & allergy advisories on saved scans without re-calling Vision OCR.
+- **Authentication** (`app/api/v1/auth.py`, `app/core/security.py`):
+  - Email + password Sign Up / Sign In (salted `scrypt` hashing + HS256 bearer tokens, stdlib only)
+  - **Free Google OAuth 2.0 Sign-In** (`POST /api/v1/auth/google`) verifying ID tokens with `google-auth`
+  - Public `GET /api/v1/auth/config` endpoint so mobile clients auto-load the Web Client ID without manual flags
+  - Guest support via persistent `X-User-Id`
+- **Admin Suite** (`app/api/v1/admin.py`, `app/admin/dashboard.html`):
+  - Strictly protected by `require_admin` (`role == "admin"`; `401` unauthenticated / `403` non-admin; public registration blocks self-assigning `admin`)
+  - **Web Admin Console (`/admin`)**: Zero-CDN UI with inline SVG/CSS charts, 6 KPIs, 14-day scans trend, verdict breakdown, top flagged rule codes, diet/allergen/condition insights, searchable Users & Health Profiles drawer (with role & enable/disable controls), Inspections explorer (PDF links & delete), Regulatory Corpus progress bars, Audit Logs, and CSV export
+- **Downloadable PDF Reports** (`app/reports/`): Pure-Python PDF builder with embedded clickable statutory citation and mirror links.
 
----
-
-## System Architecture
-
-```mermaid
-flowchart TD
-    subgraph Offline["Offline Regulatory Ingestion & Promotion Pipeline"]
-        PDF["FSSAI / Legal Metrology PDFs<br/>(Compendiums + Recent Deltas)"]
-        Ingest["scripts/ingest_pdf.py<br/>page_router + hierarchy + table stitcher"]
-        Validate["scripts/validate_clauses.py<br/>Structure, OCR & table quality gates"]
-        Load["scripts/load_clauses.py<br/>PostgreSQL + 768-dim pgvector embeddings"]
-        Draft["scripts/draft_obligations.py<br/>Gemini drafts (status='draft', is_active=False)"]
-        Review["scripts/review_drafts.py<br/>Human review -> status='verified', is_active=True"]
-
-        PDF --> Ingest --> Validate --> Load --> Draft --> Review
-    end
-
-    subgraph Storage["PostgreSQL 16 + pgvector"]
-        DB[("Documents & Clauses<br/>Obligations & Version Links<br/>Inspections, Findings & Profiles")]
-    end
-
-    Load --> DB
-    Review --> DB
-
-    subgraph Online["Online Inspection & Advisory Pipeline (FastAPI)"]
-        Upload["Multi-View Package Photos<br/>+ X-User-Id Profile"]
-        Extract["Vision Extractor<br/>Structured label facts"]
-        Select["Rule Selector<br/>Baseline + pgvector semantic match<br/>Filters: verified, active, date window, non-superseded"]
-        Engine["Deterministic Rule Engine<br/>presence | regex | enum_in | compare | table_lookup | forbidden_phrases"]
-        Advisory["Hybrid Personal Advisory<br/>Tier-1 deterministic rules + Optional Tier-2 Gemini"]
-        Output["JSON Findings + Dual Citation Links<br/>+ Pure-Python PDF Report"]
-
-        Upload --> Extract --> Select --> Engine --> Advisory --> Output
-    end
-
-    DB --> Select
-    DB --> Advisory
-    Engine --> DB
-```
-
-### How the Modules Fit Together
-
-1. **Ingestion Layer (`app/ingestion/`):**
-   - `page_router.py`: Routes each PDF page by text density and language (native text vs. OCR fallback), extracts ruled tables (`pymupdf:lines`) and figure bounding boxes, and records `document_sha256`.
-   - `blocks.py` & `geometry.py`: Cleans overprint artifacts and handles spatial bounding-box reading order.
-   - `hierarchy.py`: Builds the legal citation tree (`parse`, `flatten`), strips running headers/footers and Compendium amendment prefixes, stitches multi-page tables across page breaks (`link_multipage_tables`), and binds tables to their owning regulation or Schedule (`attach_tables_to_records`).
-   - `visuals.py`: Extracts embedded regulatory logos/symbols (e.g., Veg/Non-Veg dots, Radura, FSSAI logos) into `clause_assets/`.
-2. **Data Layer (`PostgreSQL` + `pgvector` + `Alembic`):**
-   - **Documents & Clauses:** Stores statutory provenance (`official_url`, `mirror_url`, `local_pdf_path`, `document_sha256`), clause text, structured table JSONB (`payload`), `verification_status`, and `768`-dim `gemini-embedding-001` vectors.
-   - **Obligations:** Declarative, versioned rules (`rule_code`, `category`, `evaluator_type`, `params`, `applicability`, `supersedes_id`, `valid_from`, `valid_to`).
-   - **Inspections, Findings & Profiles:** Persists extracted label facts, deterministic verdicts (`COMPLIANT`, `NON_COMPLIANT`, `NEEDS_REVIEW`, `NOT_APPLICABLE`), citation links, and user health profiles.
-3. **Rule Engine & Advisory Layer (`app/rules/`):**
-   - Enforces strict safety gates: refuses to execute rules backed by `ocr_pending_review` or `native_unreviewed` clauses, skips superseded obligations, and respects `as_of` effective date windows.
-   - Evaluates extracted label facts using pure Python evaluators for consistent, auditable results.
-4. **API & Presentation Layer (`app/main.py`, `app/api/v1/`):**
-   - Exposes REST endpoints for inspections, profiles, document failover links, coverage metrics, and PDF report export, plus the local Demo UI at `/`.
+### Mobile App (`flutter_app/` — Android & iOS)
+- **Regulatory Trust Design System**: Navy `#142D4E` primary, Teal `#0D9488` accent, Off-White `#F5F7FA` surface, dark camera UI `#0A0A0A` + Cyan `#22D3EE` reticle, Inter typography, light/dark mode, and icon + text verdict pills (never color alone).
+- **First-Launch Auth & Health Onboarding**:
+  - Opens to `/welcome` (**Sign In** | **Sign Up** | **Continue with Google** | **Continue as Guest**) on first launch or after logging out
+  - **Sign Up** collects Name, Email, and Password; if the account already exists (`409`) and password matches, it **auto-logs in** seamlessly
+  - Guides new users straight to **Step 2 of 2: Health & Allergy Profile** (`/profile?onboarding=true`, with **Skip** option)
+  - Visible **Log Out / Exit Guest** actions directly on the **Profile** screen
+- **3–6 Photo Multi-Select Capture**: Dark viewfinder with animated scan sweep, live YUV420 **Sharp / Glare / Light** HUD pills, optional steady auto-capture ring, pack-size helper (`width × height` cm for `pdp_area_cm2`), multi-select **Gallery +**, and **Files +**.
+- **Dual Independent Verdict Cards**: Displays **Statutory Compliance Verdict** (`overall_status`) separately from **Personal Health & Allergy Fit** (`personal_advisory.overall_fit`), labeling physical checks (`pdp_area_cm2`, `numeral_height_mm`) as *"Requires physical measurement on pack"*.
+- **In-App Admin Panel (`/admin`)**: Shown automatically on the **Profile** tab for `admin` accounts — 5 tabs (**Overview**, **Users**, **Scans**, **Logs**, **Server**).
+- **Admin-Only Server Switching**: Regular users and guests are locked to **`https://lablechecker.onrender.com`**; only admins can override, test, or switch to localhost/custom servers inside **Admin Panel → Server**.
+- **Offline Cache & In-App Citations**: Local JSON inspection + PDF report cache, native share sheet export, and in-app browser citation viewer (`LaunchMode.inAppBrowserView`).
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
+| Layer | Technologies |
 | :--- | :--- |
-| **Backend API** | FastAPI, Uvicorn, Pydantic |
-| **Database & Vector Search** | PostgreSQL 16, `pgvector`, SQLAlchemy (async), Alembic |
-| **PDF Parsing & Table Extraction** | PyMuPDF (`pymupdf`), custom legal hierarchy & multi-page table stitcher |
-| **Vision Extraction & Embeddings** | Google Gemini Vision, `gemini-embedding-001` (`768`-dim) |
-| **Report Generation** | Pure-Python PDF report builder |
-| **Testing** | `pytest` (104+ unit, API, PDF report, and golden-parse regression tests) |
-| **Containerization** | Docker Compose |
+| **Backend API** | Python 3.12, FastAPI, Uvicorn, Pydantic |
+| **Database & Vectors** | Neon Cloud PostgreSQL 18.7, `pgvector 0.8.7`, SQLAlchemy (async), Alembic |
+| **Vision & Embeddings** | Google Gemini Vision, `gemini-embedding-001` (768-dim) |
+| **Authentication** | Salted `scrypt` + HS256 JWT tokens (stdlib), Google OAuth 2.0 (`google-auth`) |
+| **Admin Console** | Built-in zero-CDN HTML/CSS/SVG console (`/admin`) + native Flutter Admin Panel |
+| **Mobile App** | Flutter (Android & iOS), Riverpod, GoRouter, Dio, `camera`, `image_picker`, `file_picker`, `google_sign_in`, `flutter_secure_storage`, `open_filex`, `share_plus`, `url_launcher` |
+| **PDF & Testing** | PyMuPDF (`pymupdf`), pure-Python PDF builder, `pytest`, `flutter_test` |
+| **Hosting & Infra** | Render (Docker Web Service, HTTPS), Neon Cloud, Docker Compose (local dev) |
 
 ---
 
@@ -109,144 +167,170 @@ flowchart TD
 ```text
 checker/
 ├── app/
-│   ├── main.py                  # FastAPI entrypoint, health check, and built-in Demo UI (/)
-│   ├── api/v1/
-│   │   ├── inspections.py       # Run inspections, load saved scans, recompute advisory, PDF export
-│   │   ├── profile.py           # User health profile CRUD + selectable options
-│   │   └── documents.py         # Corpus coverage metrics & official/mirror document failover
-│   ├── ingestion/
-│   │   ├── page_router.py       # Native vs. OCR page routing, table & figure detection
-│   │   ├── hierarchy.py         # Legal citation tree parser & cross-page table stitching
-│   │   ├── blocks.py            # Text block normalization & overprint cleanup
-│   │   ├── geometry.py          # Bounding-box & spatial helpers
-│   │   └── visuals.py           # Regulatory symbol & figure asset extraction
-│   └── rules/                   # Semantic rule selector, deterministic evaluators, hybrid advisory
-├── scripts/
-│   ├── ingest_pdf.py            # Parse a regulatory PDF into clauses.json + pages.json
-│   ├── validate_clauses.py      # Automated parse validation (tables, leaks, OCR review gates)
-│   ├── load_clauses.py          # Load clauses into PostgreSQL & backfill pgvector embeddings
-│   ├── draft_obligations.py     # Offline Gemini obligation drafting (locked to draft/inactive)
-│   └── review_drafts.py         # CLI for human review, categorization, and rule promotion
-├── migrations/                  # Alembic database migrations
-├── tests/                       # Pytest regression suite (golden hierarchy, rules, API, PDF)
-├── FoodLaws/                    # Raw source regulatory PDFs (FSSAI Compendiums, LM Rules)
-├── build/                       # Per-regulation parsed JSON outputs (build/<slug>/) & OCR cache
-├── clause_assets/               # Cropped statutory logos & symbol assets
-├── test_images/                 # Sample multi-view product packaging photos
-├── docker-compose.yml           # PostgreSQL 16 + pgvector service
-├── alembic.ini
-├── pyproject.toml
-├── requirements.txt
-├── requirements-dev.txt
-└── requirements-ocr-local.txt
+│   ├── main.py                  # FastAPI entrypoint, /health, Demo UI (/), Admin Console (/admin)
+│   ├── config.py                # Centralized .env settings
+│   ├── admin/
+│   │   └── dashboard.html       # Zero-CDN Web Admin Console UI
+│   ├── core/
+│   │   └── security.py          # scrypt hashing, HS256 tokens, Google ID-token verification
+│   ├── api/
+│   │   ├── deps.py              # Bearer/X-User-Id & require_admin dependencies
+│   │   └── v1/
+│   │       ├── auth.py          # /register, /login, /google, /config, /me
+│   │       ├── admin.py         # /overview, /users, /inspections, /documents, /audit-logs
+│   │       ├── inspections.py   # /coverage, /inspections, /inspections/{id}, /report.pdf
+│   │       ├── profile.py       # /profile/options, GET/PUT/DELETE /profile
+│   │       └── documents.py     # /documents, /documents/{id}/open (auto-failover)
+│   ├── db/                      # Async SQLAlchemy models & session factory
+│   ├── ingestion/               # PDF parsing, hierarchy tree, table stitcher, visuals
+│   ├── vision/                  # Quality gate & multi-view Gemini Vision extractor
+│   ├── rules/                   # Deterministic evaluators, selector, pgvector search, citations
+│   ├── advisory/                # Tier-1 rules + Tier-2 hybrid LLM advisory
+│   └── reports/                 # Pure-Python PDF report generator
+├── docs/
+│   └── images/
+│       └── architecture-workflow.jpg
+├── flutter_app/                 # Native Flutter client (Android + iOS)
+│   ├── lib/
+│   │   ├── app/                 # GoRouter routes & 5-tab navigation shell
+│   │   ├── core/                # Config (default Render URL), tokens, theme, errors, image optimizer
+│   │   ├── data/                # Models, API client, repositories, local cache, mock fixtures
+│   │   ├── features/            # home, capture, analyzing, results, finding_detail, history,
+│   │   │                        # guide, authority, profile, account, auth, settings, admin
+│   │   ├── state/               # Riverpod providers & AppNotifier
+│   │   └── widgets/             # Reusable cards, buttons, brand logo, status pills
+│   └── test/                    # Parser, status style, error mapper, and widget tests
+├── migrations/                  # Alembic migrations (head: a1c2e3f4b5d6)
+├── scripts/                     # Offline ingestion, drafting, review, coverage & create_admin.py
+├── tests/                       # Backend pytest suite (auth, admin, rules, API, PDF, golden tests)
+├── Dockerfile                   # Production backend container (copies app, scripts, migrations)
+├── docker-compose.yml           # Local PostgreSQL 16 + pgvector (optional)
+├── docker-compose.prod.yml      # Production self-hosted compose stack
+└── DEPLOYMENT.md                # Full Neon + Render deployment & release APK/AAB guide
 ```
 
 ---
 
-## Quick Start
+## REST API Reference
 
-### 1. Environment Setup
+| Method | Endpoint | Auth | Description |
+| :---: | :--- | :---: | :--- |
+| `GET` | `/health` | Public | Service health check |
+| `GET` | `/api/v1/coverage` | Public | Live clause & rule coverage metrics |
+| `GET` | `/api/v1/auth/config` | Public | Public Google OAuth Web Client ID & enabled flag |
+| `POST` | `/api/v1/auth/register` | Public | Create account (`consumer`/`inspector`), returns bearer token |
+| `POST` | `/api/v1/auth/login` | Public | Sign in with email + password |
+| `POST` | `/api/v1/auth/google` | Public | Verify Google ID token & issue app bearer token |
+| `GET` | `/api/v1/auth/me` | Bearer | Current signed-in user details |
+| `POST` | `/api/v1/inspections` | Optional | Upload 1–6 `files` + comma-separated `views` (optional `product_name`, `product_category`, `pdp_area_cm2`) |
+| `GET` | `/api/v1/inspections/{id}` | Optional | Load saved inspection (`recompute_advisory`, `use_llm_advisory`) |
+| `GET` | `/api/v1/inspections/{id}/report.pdf` | Optional | Download citation-linked PDF audit report |
+| `GET` | `/api/v1/profile/options` | Public | Allowed diet preferences, allergens, and health conditions |
+| `GET` / `PUT` / `DELETE` | `/api/v1/profile` | Bearer or `X-User-Id` | Read, upsert, or erase consumer health profile |
+| `GET` | `/api/v1/documents` | Public | List ingested statutory PDFs and verification URLs |
+| `GET` | `/api/v1/documents/{doc_id}/open?page=N` | Public | Smart `302` redirect to official PDF with Drive mirror failover |
+| `GET` | `/api/v1/admin/overview` | **Admin** | KPIs, 14-day trend, verdict breakdown, top flagged rules, profile insights |
+| `GET` | `/api/v1/admin/users` | **Admin** | Search/filter registered users & guest health profiles |
+| `GET` / `PATCH` | `/api/v1/admin/users/{user_id}` | **Admin** | Full user/health detail; update role or active status (audit-logged) |
+| `GET` / `DELETE` | `/api/v1/admin/inspections` / `/{id}` | **Admin** | Inspection explorer & audit-logged deletion |
+| `GET` | `/api/v1/admin/documents` | **Admin** | Corpus coverage stats per regulation |
+| `GET` | `/api/v1/admin/audit-logs` | **Admin** | Immutable audit event log |
 
+---
+
+## Local Development
+
+### 1. Backend (Connected to Neon or Local Docker Postgres)
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-Configure your `.env` file with your PostgreSQL connection string and Gemini API key (`GEMINI_API_KEY`).
+Configure `/checker/.env` *(never commit `.env`)*:
+```env
+DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@HOST/DB?ssl=require
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+AUTH_SECRET_KEY=replace_with_a_long_random_secret
+AUTH_TOKEN_TTL_HOURS=168
+GOOGLE_OAUTH_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
+```
 
-### 2. Start PostgreSQL (`pgvector`) & Apply Migrations
-
+Run migrations & start the server:
 ```bash
-docker compose up -d db
 alembic upgrade head
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-### 3. Run the Test Suite
-
+Create or promote an admin account:
 ```bash
-python -m pytest -q
+python scripts/create_admin.py \
+  --email admin@labelcompliance.in \
+  --name "Admin" \
+  --password "YourStrongPassword123!"
 ```
 
-### 4. Launch the API & Demo UI
+### 2. Free Google Sign-In Setup (No Billing Required)
+1. In **Google Cloud Console → OAuth consent screen**: choose **External**, add test Gmail(s) under **Test users** while in Testing mode.
+2. Under **Credentials → Create Credentials → OAuth client ID**, create **two clients in the same project**:
+   - **Android client:** Package `in.labelcompliance.label_compliance_scanner` + SHA-1 fingerprint (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`)
+   - **Web application client:** paste **this Web Client ID** (not the Android ID) into `GOOGLE_OAUTH_CLIENT_ID` in `.env` / Render.
+3. Restart FastAPI — the mobile app auto-fetches it from `GET /api/v1/auth/config`.
 
+### 3. Flutter Mobile App
 ```bash
-uvicorn app.main:app --reload --port 8000
+cd flutter_app
+flutter pub get
+flutter run
 ```
+The app defaults to **`https://lablechecker.onrender.com`** automatically. Admins can temporarily switch to Emulator (`http://10.0.2.2:8000`), USB Phone (`http://127.0.0.1:8000`), or Wi-Fi LAN inside **Profile → Admin Panel → Server**.
 
-- **Demo UI:** `http://127.0.0.1:8000/`
-- **Interactive Swagger Docs:** `http://127.0.0.1:8000/docs`
-- **Health Check:** `http://127.0.0.1:8000/health`
+### 4. Build Shareable Release APK (`arm64`)
+```bash
+cd flutter_app
+flutter build apk --release \
+  --target-platform android-arm64 \
+  --dart-define=MOCK_API=false \
+  --dart-define=API_BASE_URL=https://lablechecker.onrender.com
+```
+*(Output: `flutter_app/build/app/outputs/flutter-apk/app-release.apk`. `android/gradle.properties` is tuned to `-Xmx3G -XX:MaxMetaspaceSize=1G` for smooth builds on laptops.)*
 
 ---
 
-## Onboarding a New Regulatory PDF
-
-Use official **FSSAI Compendiums** as the baseline (rather than 40–85 individual Gazette amendments), and ingest individual amendment PDFs only for notifications newer than the Compendium's version date.
-
-### 1. Parse & Validate into `build/<slug>/`
+## Testing & Verification
 
 ```bash
-mkdir -p build/<slug>
-python -m scripts.ingest_pdf FoodLaws/<regulation>.pdf \
-  --clauses-json build/<slug>/clauses.json \
-  --json build/<slug>/pages.json \
-  --asset-dir clause_assets/<slug> \
-  --validate
-```
+# Backend unit, auth, admin, rules, API & PDF tests
+.venv/bin/python -m pytest -q
 
-### 2. Load Clauses & Generate `pgvector` Embeddings
+# Focused security tests
+.venv/bin/python -m pytest tests/test_admin_api.py tests/test_auth_security.py -q
 
-```bash
-python -m scripts.load_clauses build/<slug>/clauses.json --title "<Regulation Title>"
-```
-
-If an embedding batch hits rate limits, resume without re-inserting clauses:
-
-```bash
-python -m scripts.load_clauses --backfill-embeddings --batch-size 40
-```
-
-### 3. Attach Official Govt PDF & Google Drive Mirror Links
-
-```bash
-docker compose exec -T db psql -U checker -d checker -c \
-  "UPDATE documents SET official_url = '<OFFICIAL_URL>', mirror_url = '<DRIVE_URL>', local_pdf_path = 'FoodLaws/<regulation>.pdf' WHERE id = <DOC_ID>;"
-```
-
-### 4. Draft & Promote Verified Rules
-
-```bash
-python -m scripts.draft_obligations --doc "<Regulation Title>"
-python -m scripts.review_drafts list
-```
-
-Promote only concrete, on-pack verifiable obligations; assign domain categories (e.g., `claims`, `vegan`, `fortification`) for semantic retrieval; set `valid_from` on future-dated amendments; and link replacements via `supersedes_id`.
-
-### 5. Re-Run Regression Tests
-
-```bash
-python -m pytest -q
+# Flutter analysis & tests
+cd flutter_app
+flutter analyze
+flutter test
 ```
 
 ---
 
-## API Endpoints Overview
+## Offline Regulatory Ingestion Scripts
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Built-in Demo UI |
-| `GET` | `/health` | Service health check |
-| `POST` | `/api/v1/inspections` | Upload multi-view package photos, extract facts, run deterministic compliance checks & personal advisory |
-| `GET` | `/api/v1/inspections/{id}` | Retrieve saved inspection (`recompute_advisory=true` re-evaluates profile fit with zero Vision API calls) |
-| `GET` | `/api/v1/inspections/{id}/report.pdf` | Download pure-Python PDF compliance & advisory report with clickable legal links |
-| `GET` | `/api/v1/profile/options` | List supported dietary preferences, allergens, and health conditions |
-| `GET` / `PUT` / `DELETE` | `/api/v1/profile` | Read, save/update, or clear consumer health profile (keyed by `X-User-Id` header) |
-| `GET` | `/api/v1/coverage` | Corpus verification and rule coverage metrics |
-| `GET` | `/api/v1/documents/{id}/open` | Smart `302` redirect to official government PDF with automatic mirror failover |
+| Script | Purpose |
+| :--- | :--- |
+| `scripts/ingest_pdf.py` | Parse statutory PDFs into structured legal hierarchy & stitched tables |
+| `scripts/validate_clauses.py` | Run structure, OCR, and table quality gates |
+| `scripts/load_clauses.py` | Load clauses and 768-dim `pgvector` embeddings into PostgreSQL |
+| `scripts/draft_obligations.py` | Draft candidate obligations (locked at `draft`, `is_active=False`) |
+| `scripts/review_drafts.py` | Human review gate to promote obligations to `verified`, `is_active=True` |
+| `scripts/coverage_report.py` | Print clause coverage report per document |
+| `scripts/create_admin.py` | Create or promote an admin user account |
+
+For full production deployment notes (Render, Neon, VPS Docker Compose, release keystore signing, and security checklist), see [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ---
 
 ## Disclaimer
 
-This tool assists with automated food-label auditing and consumer awareness using published Indian regulatory texts. Official Gazette notifications prevail over compendiums in case of discrepancy, and personalized health advisories are informational only—not medical or legal advice.
+This tool provides automated screening against ingested Indian regulatory texts and personalized consumer alerts. Official Gazette notifications prevail in case of discrepancy. **This is not legal or medical advice** — always verify the physical package and consult a qualified professional for medical or severe allergy decisions.
